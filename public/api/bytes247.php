@@ -195,14 +195,27 @@ function bb267_move(string $uid,array $give,array $receive,array $owned):void {
     foreach($receive as $id)if(in_array($id,$owned,true))$copies[$id]=($copies[$id]??0)+1;
     bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute(['spares267:'.$uid,json_encode($copies,JSON_THROW_ON_ERROR)]);
 }
-function bb267_scan(array &$after,array $before,string $uid):?string {
+function bb268_ids():array {
+    static $ids;
+    return $ids??=array_column(array_filter(bb_rules()['chips'],fn($chip)=>!empty($chip['rareScan'])),'id');
+}
+function bb267_scan(array &$after,array $before,string $uid,bool $rare=false):?string {
     $core=['pulse','shield','dash','spark','comet'];
     if(array_diff($core,$before['chips']))return null;
     $seed=$uid.':'.$after['scanDay'].':'.count($after['scans']);
-    if((bb50f_hash('spare:'.$seed)>>8)%100!==0)return null;
+    $roll=(bb50f_hash('spare:'.$seed)>>8)%200;
+    $rare=$rare&&!empty($before['premiumAccess'])&&$roll===1;
+    if(!$rare&&$roll%100!==0)return null;
     foreach($after['food'] as $i=>$count){
         if($count===($before['food'][$i]??0)+1){
             $after['food'][$i]--;
+            if($rare){
+                $pool=bb268_ids();
+                $id=$pool[(bb50f_hash('rare-chip:'.$seed)>>8)%count($pool)];
+                if(in_array($id,$after['chips'],true))return $id;
+                $after['chips'][]=$id;
+                return null;
+            }
             return $core[(bb50f_hash('copy:'.$seed)>>8)%5];
         }
     }

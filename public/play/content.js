@@ -124,6 +124,7 @@ else{b(7,1,2,4,2);b(9,2,3,2,2);b(4,5,8,8);b(2,7,12,4);b(4,12,8,2,2);b(4,6,2,3,3)
 
 // Light, midtone and shade are specific to each 24px chip. W = glint, Y = brass.
 const CHIP_ART258={
+"virus":["a4ff86 56d546 258946",".L...L...L./..MLLLLMM../..LMMMMML../LLMWMMMWWML/.LMMMMMMM../.LMMSSSMM../LMSMMMMMSML/..SSSMSSS../.S...S...S."],"anchor":["9defff 50abfa 4651a9","....LLL..../...LM.ML.../....LML..../..WWWWWWW../.....M...../..L..M..L../.ML..M..LM./.MM..M..MM./..SMMMMMS../....SSS...."],"mirror":["c5fbff 79bdff 8659d6","...YYYYY.../..YLWWWLY../.YLLWWLMLY./.YLWWLMMLY./.YWLLMMLLY./..YMMMMMY../...YYYYY.../.....Y...../....YYY...."],"shellshock":["ffdfa1 ff8734 e63245","..LLL..LLL./.LLL..L..L./.LML.Y..ML./.LM.YYY.ML./.LM..Y.MML./..SMY.MMMS./...S..MMS../....S.SS..."],"ghost":["ebdbff b48aff 8850ec","....LLL..../..LLLLLLL../.LLWWLLWWL./.LLSSLLSSL./.LLLLLLLLL./.MLLLWLLLM./.MMLLLLLMM./.MMMSMSMMM./.MS..S..SM."],"surge":["96fff0 39dba8 197a93",".LLLLYLLLL./.LMMYYMMML./.LMYYMMMML./.MMYYYYYMM./.SM...Y.MS./..SM.Y.MS../...SY.MS.../....SSS...."],"web":["ffe6fc e581db 8f51fd","L....L....L/.ML..L..LM./..MMMMMMM../..M.LLL.M../LLMLLWLLMLL/..M.LLL.M../..MMMMMMM../.MS..S..SM./S....S....S"],"clock":["ffab99 ff476b b83566",".....L..L../....LL.LL../...LL.LL.../..LM.LM..../.LMMMLMMML./....MMML.../...M.ML...../..M.ML...../.S.SL......"],"cold":["d3ffff 79e7ff 4a8bea",".....W...../..L..W..L../...L.W.L.../.L..LLL..L./WWLLLMLLLWW/.M..LLL..M./...M.L.M.../..M..L..M../.....L....."],"cache":["ffb3d5 fc518a c83256",".LLLLLLLLL./.LMMLLLMML./.LMMLLLMML./.MMMMMMMMM./.MMLL.LLMM./.MLWWLWWLM./.MLLLLLLLM./.S.MLLLM.S./.SS.MLM.SS./....SSS...."],
  pulse:['9ffaff 31ceff 3464d5','......L...../..L..LML..L./....LMML..../...LMWWML.../.LLMWWWWMLL./LMMWWWWWWMML/.SSMWWWWMSS./...SMWWMS.../....SMMS..../.L...SMS..L./......S.....'],
  shield:['c9ff82 4bd17c 178570','.....LL...../...LLWWLL.../.LLWLLLLMLL./.LWLLLLMMMS./.LLLMLLMMMS./.MLLLWMMSSS./.MLLWMMMSMS./..MWMMSSMS../..WMMMSSSS../.W.SSMSSS.../.....SS.....'],
  dash:['ffe3a4 ff9741 d94c43','......LLL.../.....LWWWL../..LL.LLWMML./....LLMMMMLS/LLLLWMMMMLLS/....LMMMMMMS/.LL.LLMMSSS./......SSSS../..LL......../...........Y'],
@@ -147,7 +148,7 @@ function effectChipSVG(id){
  if(chipImages258.has(id))return chipImages258.get(id);
  const [palette,grid]=CHIP_ART258[id]||CHIP_ART258.pulse;
  const [L,M,S]=palette.split(' '),ink={L,M,S,W:'ffffff',Y:'ffd553'};
- const frame=CHIP_CATALOG.find(c=>c.id===id)?.eventOnly?'ffc55a':'93b4ca';
+ const frame=CHIP_CATALOG.find(c=>c.id===id)?.rareScan?'d691ff':CHIP_CATALOG.find(c=>c.id===id)?.eventOnly?'ffc55a':'93b4ca';
  let paths={};
  function rect(c,x,y,w=1,h=1){paths[c]=(paths[c]||'')+'M'+x+' '+y+'h'+w+'v'+h+'h-'+w+'z'}
  for(let i=4;i<21;i+=5){rect('111329',0,i,24,3);rect('ffd269',0,i,24,2)}

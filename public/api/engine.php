@@ -80,7 +80,7 @@ function bb_distance(array $start,array $o): int {$q=[[$start[0],$start[1],0]];$
 function bb_move(array &$a,array $o,bool $ranged=false): void {$c=bb_open($a,$o);$rank=[];foreach($c as $i=>$p){if($ranged){$score=(bb_clear(['x'=>$p[0],'y'=>$p[1]],$o)?20:0)+min(4,abs($p[0]-$o['x'])+abs($p[1]-$o['y']))*2-(($a['lastPosition']??null)===$p?3:0);$rank[]=[$p,-$score,$i];}else $rank[]=[$p,bb_distance($p,$o),$i];}usort($rank,fn($p,$q)=>($p[1]<=>$q[1])?:($p[2]<=>$q[2]));if($rank){$a['lastPosition']=[$a['x'],$a['y']];[$a['x'],$a['y']]=$rank[0][0];$a['last']='move';}else bb_guard($a);}
 function bb_hit(array &$a,array &$o,int $power): void {$raw=max(1,(int)round($power*100/(100+$o['def']*3)));$blocked=min($raw,$o['shield']);$damage=$raw-$blocked;$o['shield']=0;$o['hp']=max(0,$o['hp']-$damage);$a['last']='attack';$a['lastHit']=['blocked'=>$blocked];}
 function bb_chip_clear(array $a,array $o): bool {return bb_clear($a,$o);}
-function bb_chip_shift(array $a,array &$o,bool $pull): bool {$dx=($o['x']<=>$a['x'])*($pull?-1:1);$dy=($o['y']<=>$a['y'])*($pull?-1:1);$choices=abs($o['x']-$a['x'])>=abs($o['y']-$a['y'])?[[$dx,0],[0,$dy]]:[[0,$dy],[$dx,0]];foreach($choices as [$x,$y]){if(!$x&&!$y)continue;$nx=$o['x']+$x;$ny=$o['y']+$y;if($nx>=0&&$nx<6&&$ny>=0&&$ny<3&&!($nx===2&&$ny===1)&&!($nx===$a['x']&&$ny===$a['y'])){$o['lastPosition']=[$o['x'],$o['y']];$o['x']=$nx;$o['y']=$ny;return true;}}return false;}
+function bb_chip_shift(array $a,array &$o,bool $pull): bool {if(!empty($o['anchor'])||bb268_fire($o,'anchor')){if(empty($o['anchor']))$o['anchor']=3;return false;}$dx=($o['x']<=>$a['x'])*($pull?-1:1);$dy=($o['y']<=>$a['y'])*($pull?-1:1);$choices=abs($o['x']-$a['x'])>=abs($o['y']-$a['y'])?[[$dx,0],[0,$dy]]:[[0,$dy],[$dx,0]];foreach($choices as [$x,$y]){if(!$x&&!$y)continue;$nx=$o['x']+$x;$ny=$o['y']+$y;if($nx>=0&&$nx<6&&$ny>=0&&$ny<3&&!($nx===2&&$ny===1)&&!($nx===$a['x']&&$ny===$a['y'])){$o['lastPosition']=[$o['x'],$o['y']];$o['x']=$nx;$o['y']=$ny;return true;}}return false;}
 function bb_battle_outcome(array $u,int $actions): ?array {if($u[0]['hp']<=0&&$u[1]['hp']<=0)return ['winner'=>null,'decision'=>'double-knockout'];if($u[0]['hp']<=0||$u[1]['hp']<=0)return ['winner'=>$u[1]['hp']<=0?0:1,'decision'=>'knockout'];if($actions<100)return null;$left=$u[0]['hp']*$u[1]['max'];$right=$u[1]['hp']*$u[0]['max'];return ['winner'=>$left===$right?null:($left>$right?0:1),'decision'=>$left===$right?'health-tie':'remaining-health'];}
 function bb_fight(array $left,array $right,string $seed,int $first=0): array {$u=[array_merge($left,['max'=>$left['hp'],'x'=>0,'y'=>1,'shield'=>0]),array_merge($right,['max'=>$right['hp'],'x'=>5,'y'=>1,'shield'=>0])];$rng=bb_hash($seed);$actor=$first;$trace=[];for($turn=0;$turn<100;){$target=1-$actor;$rng=($rng*1664525+1013904223)&0xffffffff;$meta=bb_chip_turn($u[$actor],$u[$target],$rng/4294967296);$trace[]=['turn'=>$turn+1,'actor'=>$actor]+$meta+['units'=>array_map(fn($v)=>['x'=>$v['x'],'y'=>$v['y'],'hp'=>$v['hp'],'shield'=>$v['shield'],'focusNext'=>$v['focusNext']??0,'jamNext'=>$v['jamNext']??0],$u)];$turn++;if(bb_battle_outcome($u,$turn)!==null)break;$actor=$target;}return ['units'=>$u,'turns'=>$turn,'trace'=>$trace]+bb_battle_outcome($u,$turn);}
 
@@ -154,11 +154,49 @@ function bb_chip_power(array $a,array $c): int {return (int)round($c['damage']*b
 function bb_chip_ward(array $a,int $base): int {$n=max(1,(int)round($base*pow(bb_chip_scale($a),bb_chip_settings()['wardExponent'])));return $base===14?min(bb_chip_settings()['glideCap'],$n):$n;}
 function bb_guard(array &$a): void {$a['shield']=12+(int)round($a['def']*.5);if($a['strategy']==='defensive'){$a['guardRecovery']=1;$a['counterCharge']=0;$a['counterPending']=bb_counter_power($a);}$i=array_search('shield',$a['chips'],true);$extra=0;if($i!==false){array_splice($a['chips'],$i,1);$extra=bb_chip_ward($a,10);$a['shield']+=$extra;}$a['guardLimit']=.85;$a['guardExtra']=$extra;$a['last']='guard';}
 function bb_chip_usable(array $c,array $a,array $o,bool $jammed=false): bool {$d=abs($a['x']-$o['x'])+abs($a['y']-$o['y']);if($c['id']==='shield')return $a['strategy']!=='defensive'&&!$a['shield']&&($o['last']??null)==='attack';switch($c['effect']??''){case'heal':return $a['hp']<=$a['max']*.75;case'focus':return !$a['shield']||$jammed;case'glide':return $d>1;case'blink':return $d>=3&&count(bb_open($o,$a))>0;case'jam':return $d<=$c['range']&&($d===1||bb_clear($a,$o))&&empty($o['jamNext']);case'arc':return $d<=$c['range'];default:return $c['range']>0&&$d<=$c['range']&&($d===1||bb_clear($a,$o));}}
+function bb268_fire(array &$u,string $id):bool {
+ $i=array_search($id,$u['chips'],true);
+ if($i===false)return false;
+ array_splice($u['chips'],$i,1);
+ return true;
+}
 function bb_chip_turn(array &$a,array &$o,float $roll): array {
- $a['specialTurns']=($a['specialTurns']??0)+1;$special=null;$signature=bb_signature($a);$elementFactor=bb_element_factor($a,$o);$a['max']??=$a['hp'];$o['max']??=$o['hp'];$protected=!empty($a['focusNext']);$jammed=!empty($a['jamNext']);$rescue=$jammed&&!$protected&&in_array('focus',$a['chips'],true);$focus=$protected||$rescue?100:$a['discipline'];if($jammed&&!$protected&&!$rescue)$focus=max(0,$focus-25);$a['focusNext']=0;$a['jamNext']=0;$beforeA=$a;$beforeO=$o;$d=abs($a['x']-$o['x'])+abs($a['y']-$o['y']);$used=null;$blocked=0;$healed=0;$selfDamage=0;$shifted=false;$effect=null;$counterBonus=0;$armorBonus=0;
- $heal=function(int $n)use(&$a,&$healed){$h=min($n,$a['max']-$a['hp']);$a['hp']+=$h;$healed+=$h;};
+ $pos=[$a['x'],$a['y']];$own=$a['chips'];$rival=$o['chips'];
+ $data=bb268_action($a,$o,$roll);
+ if($data['action']==='move'&&$pos!==[$a['x'],$a['y']]&&bb268_fire($o,'web'))[$a['x'],$a['y']]=$pos;
+ $used=array_merge(array_diff($own,$a['chips']),array_diff($rival,$o['chips']));
+ if($used){
+  $triggers=array_values(array_intersect($used,bb268_ids()));
+  if($triggers)$data['triggers']=$triggers;
+ }
+ if(!empty($a['anchor']))$a['anchor']--;
+ if(!empty($a['virus']))$a['virus']--;
+ if(!empty($o['boost']))$o['boost']--;
+ return $data;
+}
+function bb268_action(array &$a,array &$o,float $roll): array {
+ $a['specialTurns']=($a['specialTurns']??0)+1;$special=null;$signature=bb_signature($a);$elementFactor=bb_element_factor($a,$o);$a['max']??=$a['hp'];$o['max']??=$o['hp'];if((!empty($a['focusNext'])||!empty($a['boost']))&&bb268_fire($o,'cold')){$a['focusNext']=0;$a['boost']=0;}$protected=!empty($a['focusNext']);$jammed=!empty($a['jamNext']);$rescue=$jammed&&!$protected&&in_array('focus',$a['chips'],true);$focus=$protected||$rescue?100:$a['discipline'];if($jammed&&!$protected&&!$rescue)$focus=max(0,$focus-25);$a['focusNext']=0;$a['jamNext']=0;$beforeA=$a;$beforeO=$o;$d=abs($a['x']-$o['x'])+abs($a['y']-$o['y']);$used=null;$blocked=0;$healed=0;$selfDamage=0;$shifted=false;$effect=null;$counterBonus=0;$armorBonus=0;
+ $heal=function(int $n)use(&$a,&$healed,&$o){if($n>0&&$a['hp']<$a['max']&&bb268_fire($o,'virus'))$a['virus']=3;if(!empty($a['virus']))$n=(int)round($n*.5);$n=max(0,$n);$h=min($n,$a['max']-$a['hp']);$a['hp']+=$h;$healed+=$h;};
  $ward=function(int $n)use(&$a){if($n>=$a['shield']){$a['shield']=$n;unset($a['guardLimit'],$a['guardExtra'],$a['counterPending']);}};
- $hit=function(int $power,?array $c=null)use(&$a,&$o,&$blocked,&$counterBonus,&$armorBonus,$elementFactor){if(!$c&&$a['strategy']==='aggressive'&&abs($a['x']-$o['x'])+abs($a['y']-$o['y'])===1){$armorBonus=bb_ram_power($a);$power+=$armorBonus;}$counterBonus=$a['strategy']==='defensive'?($a['counterCharge']??0):0;$power+=$counterBonus;$a['counterCharge']=0;$a['guardRecovery']=0;$def=($c['effect']??'')==='crack'?(int)floor($o['def']/2):$o['def'];$damageFactor=!empty($c['elemental'])?$elementFactor:100;$raw=max(1,(int)round($power*$damageFactor/(100+$def*3+bb_bonus_armor($o,$def))));if(($c['effect']??'')==='crack')$o['shield']=0;$blocked=($c['effect']??'')==='pierce'?0:min($raw,$o['shield'],isset($o['guardLimit'])?(int)ceil($raw*$o['guardLimit'])+($o['guardExtra']??0):$raw);if(isset($o['counterPending'])){$o['counterCharge']=$blocked>0?$o['counterPending']:0;unset($o['counterPending']);}unset($o['guardLimit'],$o['guardExtra']);$o['shield']=0;$o['hp']=max(0,$o['hp']-($raw-$blocked));$a['last']='attack';};
+ $hit=function(int $power,?array $c=null)use(&$a,&$o,&$blocked,&$counterBonus,&$armorBonus,$elementFactor,$d){
+ if(bb268_fire($a,'clock')){$a['boost']=2;if(bb268_fire($o,'cold'))$a['boost']=0;}
+ if(!empty($a['boost']))$power+=(int)round($a['atk']*.20);
+ if($d===1&&in_array('ghost',$o['chips'],true)){
+  foreach(bb_open($o,$a) as $step)if($step[1]!==$o['y']){
+   bb268_fire($o,'ghost');[$o['x'],$o['y']]=$step;$a['last']='attack';return;
+  }
+ }
+ if($o['shield']>0&&bb268_fire($a,'shellshock')){
+  $loss=(int)round($o['shield']*.30);$o['shield']-=$loss;$o['hp']=max(0,$o['hp']-$loss);
+ }
+ if(!$c&&$a['strategy']==='aggressive'&&abs($a['x']-$o['x'])+abs($a['y']-$o['y'])===1){$armorBonus=bb_ram_power($a);$power+=$armorBonus;}$counterBonus=$a['strategy']==='defensive'?($a['counterCharge']??0):0;$power+=$counterBonus;$a['counterCharge']=0;$a['guardRecovery']=0;$armor=!empty($o['boost'])?(int)round($o['def']*.85):$o['def'];$def=($c['effect']??'')==='crack'?(int)floor($armor/2):$armor;$damageFactor=!empty($c['elemental'])?$elementFactor:100;$raw=max(1,(int)round($power*$damageFactor/(100+$def*3+bb_bonus_armor($o,$def))));if(($c['effect']??'')==='crack')$o['shield']=0;$blocked=($c['effect']??'')==='pierce'?0:min($raw,$o['shield'],isset($o['guardLimit'])?(int)ceil($raw*$o['guardLimit'])+($o['guardExtra']??0):$raw);if(isset($o['counterPending'])){$o['counterCharge']=$blocked>0?$o['counterPending']:0;unset($o['counterPending']);}unset($o['guardLimit'],$o['guardExtra']);$o['shield']=0;$dmg=$raw-$blocked;
+ if($dmg>0&&!empty($c['elemental'])&&bb268_fire($o,'surge'))$dmg=(int)round($dmg*.60);
+ if($dmg>0&&$d>1&&bb268_fire($o,'mirror'))$a['hp']=max(0,$a['hp']-(int)round($dmg*.25));
+ $o['hp']=max(0,$o['hp']-$dmg);
+ if($o['hp']>0&&$o['hp']<.2*$o['max']&&bb268_fire($o,'cache')){
+  if(bb268_fire($a,'virus'))$o['virus']=3;
+  $o['hp']+=(int)round((!empty($o['virus'])?.01:.02)*$o['max']);
+ }$a['last']='attack';};
  if($roll*100>=$focus){$a['shield']=0;$a['last']='lapse';}
  elseif(!$rescue&&bb_signature_usable($signature,$a,$o)){$special=$signature['name'];$effect='signature';$a['specialReadyAt']=$a['specialTurns']+bb_elements()['cooldown'];$kind=$signature['effect'];$power=(int)round(($signature['bonus']+($kind==='focus'&&$focus>=100?2:0))*bb_chip_scale($a));$hit($a['atk']+$power,['effect'=>$kind==='pierce'?'pierce':'signature','elemental'=>true]);if($kind==='ward')$ward(bb_chip_ward($a,bb_balance()['sigWardBase']+bb_balance()['sigWardStep']*$signature['stage']));if($kind==='drain')$heal(min(4+2*$signature['stage'],(int)floor(($beforeO['hp']-$o['hp'])/5)));if($kind==='focus')$a['focusNext']=1;if($kind==='jam')$o['jamNext']=1;if($kind==='push'&&$o['hp']>0)$shifted=bb_chip_shift($a,$o,false);}
  elseif(!$rescue&&$a['strategy']==='defensive'&&($o['last']??null)==='attack'&&!$a['shield']&&empty($a['guardRecovery']))bb_guard($a);
