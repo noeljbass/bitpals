@@ -4,7 +4,7 @@
  d.id='market248';d.setAttribute('aria-label','Byte marketplace');
  document.body.append(d);
  const q=s=>d.querySelector(s),all=s=>d.querySelectorAll(s),money=n=>BigInt(n).toLocaleString('en-US')+' B';
- let foodMode=false,stacks=[],mode='browse',owner,items=[],balance='0',busy=false,selected=null,page=0;
+ let kind='pets',chipStacks=[],spares={},stacks=[],mode='browse',owner,items=[],balance='0',busy=false,selected=null,page=0;
  // Compare to the same permanent capture log used in the Guide.
  function discovery(p){
   const g=state.fieldGuide?.[p.species],forms=guideForms(g);
@@ -36,14 +36,16 @@
   all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.tab)));
   draw();
  }
- function foodDetail(p){
+ const stackName=p=>p.chip?chips.find(c=>c.id===p.chip).name:foods[p.food].name;
+ const stackArt=p=>p.chip?chipSVG(p.chip):foodSVG(p.food);
+ function stackDetail(p){
   selected=p;message('');q('.market-controls').hidden=true;q('.market-pages').hidden=true;
   const buy=mode==='browse',mine=mode==='mine',grid=q('.market-results'),premium=p.food===11&&!PocketPremium.has();
-  grid.innerHTML='<section class="market-detail"><button data-back>← Back</button><div class="market-art">'+foodSVG(p.food)+'</div><h3>'+esc(foods[p.food].name)+'</h3><p>'+p.quantity+' '+(mine?'listed':'available')+(buy?' · '+money(p.price)+' each':'')+'</p>'+
+  grid.innerHTML='<section class="market-detail"><button data-back>← Back</button><div class="market-art">'+stackArt(p)+'</div><h3>'+esc(stackName(p))+'</h3><p>'+p.quantity+' '+(mine?'listed':'available')+(buy?' · '+money(p.price)+' each':'')+(buy&&p.chip?(state.chips.includes(p.chip)?' · Adds spares':' · First copy unlocks the chip. Extras become spares.'):'')+'</p>'+
    (mine?'':'<label>Quantity<input data-qty type="number" min="1" max="'+p.quantity+'" value="1" inputmode="numeric"></label>')+
-   (buy?'':'<label>Bytes per item<input data-unit inputmode="numeric" maxlength="19" placeholder="Price" value="'+(mine?p.price:'')+'"></label>')+
+   (buy?'':'<label>Bytes per '+(p.chip?'chip':'item')+'<input data-unit inputmode="numeric" maxlength="19" placeholder="Price" value="'+(mine?p.price:'')+'"></label>')+
    '<p data-total aria-live="polite"></p><button class="primary wide" data-go></button>'+
-   (mine?'<button class="wide" data-withdraw>Withdraw remaining '+p.quantity+'</button>':buy?'':'<p>Listed items leave your bag until sold or withdrawn.</p>')+'</section>';
+   (mine?'<button class="wide" data-withdraw>Withdraw remaining '+p.quantity+'</button>':buy?'':p.chip?'<p>Only spares are reserved. Your first copy stays equipped or ready to use.</p>':'<p>Listed items leave your bag until sold or withdrawn.</p>')+'</section>';
   grid.scrollTop=0;q('[data-back]').onclick=()=>{message('');draw()};
   const btn=q('[data-go]');
   function recalc(){
@@ -58,15 +60,17 @@
   grid.querySelectorAll('input').forEach(el=>el.oninput=recalc);recalc();
   if(mine)q('[data-withdraw]').onclick=()=>submit('withdraw');
  }
- function drawFood(){
+ function drawStacks(){
   const term=q('input').value.trim().toLowerCase(),limit=q('[data-max]').value.trim();
-  const rows=(mode==='sell'?foods.map((f,food)=>({food,quantity:state.food[food]})).filter(p=>p.quantity&&!stacks.some(s=>s.mine&&s.food===p.food)):stacks.filter(p=>p.mine===(mode==='mine')))
-   .filter(p=>foods[p.food].name.toLowerCase().includes(term)&&(mode!=='browse'||!limit||(/^\d+$/.test(limit)&&BigInt(p.price)<=BigInt(limit))));
+  const isChip=kind==='chips',pool=isChip?chipStacks:stacks,key=isChip?'chip':'food';
+  const stock=isChip?chips.map(c=>({chip:c.id,quantity:spares[c.id]})):foods.map((f,food)=>({food,quantity:state.food[food]}));
+  const rows=(mode==='sell'?stock.filter(p=>p.quantity&&!pool.some(s=>s.mine&&s[key]===p[key])):pool.filter(p=>p.mine===(mode==='mine')))
+   .filter(p=>stackName(p).toLowerCase().includes(term)&&(mode!=='browse'||!limit||(/^\d+$/.test(limit)&&BigInt(p.price)<=BigInt(limit))));
   if(q('[data-sort]').value==='price'&&mode!=='sell')rows.sort((a,b)=>Number(BigInt(a.price)-BigInt(b.price)));
   const size=12,visible=rows.slice(page*size,(page+1)*size),grid=q('.market-results');
-  grid.innerHTML=visible.map((p,i)=>'<button data-food-item="'+i+'"><span class="market-art">'+foodSVG(p.food)+'</span><b>'+esc(foods[p.food].name)+'</b><small>×'+p.quantity+'</small><strong>'+(mode==='sell'?'List':money(p.price)+' each')+'</strong></button>').join('');
-  if(!visible.length)grid.textContent=mode==='sell'?'No matching food. Check My listings for reserved items.':'No matching food listings.';
-  all('[data-food-item]').forEach(b=>b.onclick=()=>foodDetail(visible[Number(b.dataset.foodItem)]));
+  grid.innerHTML=visible.map((p,i)=>'<button data-food-item="'+i+'"><span class="market-art">'+stackArt(p)+'</span><b>'+esc(stackName(p))+'</b><small>'+(p.chip&&!state.chips.includes(p.chip)?'New · ':'')+'×'+p.quantity+'</small><strong>'+(mode==='sell'?'List':money(p.price)+' each')+'</strong></button>').join('');
+  if(!visible.length)grid.textContent=isChip?(mode==='sell'?'Only spare chips can be listed. Check My listings for reserved copies.':'No matching chip listings.'):mode==='sell'?'No matching food. Check My listings for reserved items.':'No matching food listings.';
+  all('[data-food-item]').forEach(b=>b.onclick=()=>stackDetail(visible[Number(b.dataset.foodItem)]));
   q('.market-pages').hidden=rows.length<=size;q('[data-prev]').disabled=!page;q('[data-next]').disabled=(page+1)*size>=rows.length;
   q('[data-count]').textContent=(page+1)+' / '+Math.ceil(rows.length/size);grid.scrollTop=0;
  }
@@ -74,14 +78,15 @@
 
  function draw(){
   selected=null;q('.market-controls').hidden=false;
-  q('[data-element]').hidden=q('[data-skin]').hidden=foodMode;
-  q('[data-sort] [value=level]').disabled=foodMode;
-  q('input').placeholder=foodMode?'Find food':'Find a partner';
-  q('input').setAttribute('aria-label',foodMode?'Find food':'Search species or skin');
-  q('[data-max]').placeholder=foodMode?'Max B each':'Max B';
-  all('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(foodMode===(b.dataset.kind==='food'))));
-  q('[data-discovery]').hidden=foodMode||mode!=='browse';
-  if(foodMode)return drawFood();
+  const stackMode=kind!=='pets',search=kind==='chips'?'Find a chip':'Find food';
+  q('[data-element]').hidden=q('[data-skin]').hidden=stackMode;
+  q('[data-sort] [value=level]').disabled=stackMode;
+  q('input').placeholder=stackMode?search:'Find a partner';
+  q('input').setAttribute('aria-label',stackMode?search:'Search species or skin');
+  q('[data-max]').placeholder=stackMode?'Max B each':'Max B';
+  all('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',String(kind===b.dataset.kind)));
+  q('[data-discovery]').hidden=stackMode||mode!=='browse';
+  if(stackMode)return drawStacks();
   const filter=mode==='browse'?q('[data-discovery]').value:'';
   const term=q('input').value.trim().toLowerCase(),element=q('[data-element]').value,rarity=q('[data-skin]').value,order=q('[data-sort]').value;
   const limit=q('[data-max]').value.trim();
@@ -131,7 +136,7 @@
  async function browse(){
   const j=await cloudAPI('market');
   if(!ready()||j.ownerId!==owner)throw Error('Account changed. Close and sync before continuing.');
-  items=j.cards;stacks=j.foodCards||[];balance=j.wallet.bytes;
+  items=j.cards;chipStacks=j.chipCards||[];spares=j.spares||{};stacks=j.foodCards||[];balance=j.wallet.bytes;
   q('.market-balance').textContent=money(balance);
   reset();
  }
@@ -141,11 +146,11 @@
   busy=true;d.setAttribute('aria-busy','true');message('Saving…');
   const target=selected;
   try{
-   const j=await cloudAPI('market',{op,owner,id:target.id,quote:target.quote,price,food:target.food,quantity,revision:cloud.revision});
+   const j=await cloudAPI('market',{op,owner,id:target.id,quote:target.quote,price,chip:target.chip,food:target.food,quantity,revision:cloud.revision});
    if(!ready()||j.save.access.ownerId!==owner)throw Error('Refresh your save to see the latest result.');
    cloudInstall(j.save);await SaveDB.flush();cloudBadge();
    mode=op==='buy'?'browse':'mine';
-   message(({list:'Listed for sale.',price:'Price updated.',withdraw:'Listing withdrawn.',buy:foodMode?quantity+' × '+foods[target.food].name+' added to your bag.':target.form+' joined your collection!'})[op]);
+   message(({list:'Listed for sale.',price:'Price updated.',withdraw:'Listing withdrawn.',buy:target.chip?quantity+' × '+stackName(target)+' received.':target.food!==undefined?quantity+' × '+foods[target.food].name+' added to your bag.':target.form+' joined your collection!'})[op]);
    try{await browse()}catch{q('.market-results').textContent='Reopen to see updated listings.'}
   }catch(err){message(err.message+' Refresh before retrying.')}
   finally{busy=false;d.removeAttribute('aria-busy')}
@@ -154,15 +159,15 @@
   if(busy||d.open)return;
   if(!cloudVerified()||!navigator.onLine)return toast('Sign in and go online to use the marketplace.');
   if(document.querySelector('#byte-wallet')?.open)document.querySelector('#byte-wallet').close();
-  owner=cloud.ownerId;mode='browse';foodMode=false;busy=true;
+  owner=cloud.ownerId;mode='browse';kind='pets';busy=true;
   try{
    if(cloud.syncing)await new Promise(resolve=>{let n=0;const t=setInterval(()=>{if(!cloud.syncing||++n>=50){clearInterval(t);resolve()}},100)});
    if(!ready()&&!cloud.syncing)await cloudSync(true);
    if(!ready()||cloudGameplayBusy())return toast('Finish syncing before opening the market.');
-   d.innerHTML='<div class="market-head"><h2>Marketplace</h2><b class="market-balance"></b><button class="icon-button" aria-label="Close market" data-exit>×</button></div><div class="market-tabs"><button data-kind="pets">Partners</button><button data-kind="food">Food</button></div><div class="market-tabs"><button data-tab="browse">Browse</button><button data-tab="sell">Sell</button><button data-tab="mine">My listings</button></div><output role="status">Loading…</output><div class="market-controls"><input type="search" aria-label="Search species or skin" placeholder="Find a partner"><label data-budget><input data-max maxlength="19" inputmode="numeric" placeholder="Max B" aria-label="Maximum Bytes"></label><select data-discovery aria-label="Guide discoveries"><option value="">All partners</option><option value="all">Undiscovered only</option><option>New Pal</option><option>New form</option><option>New skin</option></select><select data-element aria-label="Element"><option value="">Elements</option>'+['Fire','Water','Wood','Electric'].map(t=>'<option value="'+t.toLowerCase()+'">'+t+'</option>').join('')+'</select><select data-skin aria-label="Skin rarity"><option value="">Skins</option>'+[...new Set(Object.keys(COLOR_NAMES).map(c=>Skins.rarity(c)))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><select data-sort aria-label="Sort"><option>Latest</option><option value="price">Cheapest</option><option value="level">Top level</option></select></div><div class="market-results"></div><div class="market-pages" hidden><button data-prev>←</button><span data-count></span><button data-next>→</button></div><button data-refresh>Refresh listings</button>';
+   d.innerHTML='<div class="market-head"><h2>Marketplace</h2><b class="market-balance"></b><button class="icon-button" aria-label="Close market" data-exit>×</button></div><div class="market-tabs"><button data-kind="pets">Partners</button><button data-kind="food">Food</button><button data-kind="chips">Chips</button></div><div class="market-tabs"><button data-tab="browse">Browse</button><button data-tab="sell">Sell</button><button data-tab="mine">My listings</button></div><output role="status">Loading…</output><div class="market-controls"><input type="search" aria-label="Search species or skin" placeholder="Find a partner"><label data-budget><input data-max maxlength="19" inputmode="numeric" placeholder="Max B" aria-label="Maximum Bytes"></label><select data-discovery aria-label="Guide discoveries"><option value="">All partners</option><option value="all">Undiscovered only</option><option>New Pal</option><option>New form</option><option>New skin</option></select><select data-element aria-label="Element"><option value="">Elements</option>'+['Fire','Water','Wood','Electric'].map(t=>'<option value="'+t.toLowerCase()+'">'+t+'</option>').join('')+'</select><select data-skin aria-label="Skin rarity"><option value="">Skins</option>'+[...new Set(Object.keys(COLOR_NAMES).map(c=>Skins.rarity(c)))].map(t=>'<option>'+esc(t)+'</option>').join('')+'</select><select data-sort aria-label="Sort"><option>Latest</option><option value="price">Cheapest</option><option value="level">Top level</option></select></div><div class="market-results"></div><div class="market-pages" hidden><button data-prev>←</button><span data-count></span><button data-next>→</button></div><button data-refresh>Refresh listings</button>';
    d.showModal();d.setAttribute('aria-busy','true');
    q('[data-exit]').onclick=()=>{if(!busy)d.close()};
-   all('[data-kind]').forEach(b=>b.onclick=()=>{foodMode=b.dataset.kind==='food';message('');reset()});
+   all('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;message('');reset()});
    all('[data-tab]').forEach(b=>b.onclick=()=>{mode=b.dataset.tab;message('');reset()});
    all('input,select').forEach(e=>e.oninput=()=>{page=0;draw()});
    q('[data-prev]').onclick=()=>{page--;draw()};q('[data-next]').onclick=()=>{page++;draw()};

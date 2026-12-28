@@ -193,6 +193,10 @@ function bb267_move(string $uid,array $give,array $receive,array $owned):void {
     bb267_require($copies,$give);
     foreach($give as $id)if(--$copies[$id]===0)unset($copies[$id]);
     foreach($receive as $id)if(in_array($id,$owned,true))$copies[$id]=($copies[$id]??0)+1;
+    bb267_store_spares($uid,$copies);
+}
+function bb267_store_spares(string $uid,array $copies):void {
+    if(!bb_db()->inTransaction())throw new LogicException('A transaction is required.');
     bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute(['spares267:'.$uid,json_encode($copies,JSON_THROW_ON_ERROR)]);
 }
 function bb268_ids():array {

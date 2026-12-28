@@ -33,7 +33,7 @@ function bb248_browse(string $uid):array {
         $cards[]=bb248_card(json_decode($row['profile_json'],true),$v,$uid);
     }
     usort($cards,fn($a,$b)=>$b['at']<=>$a['at']);
-    return ['ownerId'=>$uid,'cards'=>$cards,'foodCards'=>bb256_food_cards($uid),'wallet'=>bb247_summary($uid),'cupLocks'=>bb141_locks($uid)];
+    return ['ownerId'=>$uid,'cards'=>$cards,'foodCards'=>bb269_cards($uid,false),'chipCards'=>bb269_cards($uid,true),'spares'=>(object)bb267_spares($uid),'wallet'=>bb247_summary($uid),'cupLocks'=>bb141_locks($uid)];
 }
 function bb248_price($s):int {
     if(!is_string($s)||!preg_match('/^[1-9][0-9]{0,18}$/D',$s)||(string)(int)$s!==$s)throw new DomainException('Enter a positive whole number of Bytes.');
@@ -124,7 +124,7 @@ function bb248_dispatch(string $uid,string $method):void {
     $b=bb_body(2048);
     if(($b['owner']??null)!==$uid)bb_error('Account changed. Reopen the playground.',403);
     bb_rate('market-write',$uid,45,60);
-    bb_json(['ok'=>true]+(isset($b['food'])?bb256_food_change($uid,$b):bb248_change($uid,$b)));
+    bb_json(['ok'=>true]+((isset($b['food'])||array_key_exists('chip',$b))?bb269_stack_change($uid,$b):bb248_change($uid,$b)));
 }
 // A seller can still train other pets offline. Only remove unchanged sold copies
 // with a matching server receipt in this exact revision interval.
@@ -143,24 +143,30 @@ function bb248_sold(array $missing,array $credits):void {
     if($missing)bb_sync_review('A pet was traded or consumed on the server.');
 }
 
-function bb256_food_card(string $id,array $v,string $uid):array {
-    return ['id'=>$id,'food'=>$v[4],'quantity'=>$v[5],'price'=>(string)$v[1],'at'=>$v[3],'mine'=>$uid===$v[0],'quote'=>$v[2]];
+function bb269_card(string $id,array $v,string $uid,bool $chip):array {
+    return ['id'=>$id,($chip?'chip':'food')=>$v[4],'quantity'=>$v[5],'price'=>(string)$v[1],'at'=>$v[3],'mine'=>$uid===$v[0],'quote'=>$v[2]];
 }
-function bb256_food_cards(string $uid):array {
+function bb269_cards(string $uid,bool $chip):array {
     $cards=[];
-    foreach(bb_db()->query("SELECT name,value FROM bb9_meta WHERE name LIKE 'f256:%'") as $r)
-        $cards[]=bb256_food_card(substr($r['name'],5),json_decode($r['value'],true,8,JSON_THROW_ON_ERROR),$uid);
+    $query=bb_db()->prepare('SELECT name,value FROM bb9_meta WHERE name LIKE ?');
+    $query->execute([$chip?'c269:%':'f256:%']);
+    foreach($query as $r)
+        $cards[]=bb269_card(substr($r['name'],5),json_decode($r['value'],true,8,JSON_THROW_ON_ERROR),$uid,$chip);
     usort($cards,fn($a,$b)=>$b['at']<=>$a['at']);
     return $cards;
 }
-// One reserved stack per seller and food. The buyer receives only the quantity
+// One reserved stack per seller and item. The buyer receives only the quantity
 // removed from the stack. Selling doesn't touch the seller's offline save.
-function bb256_food_change(string $uid,array $b):array {
-    $op=$b['op']??null;$food=$b['food'];$db=bb_db();
-    if(!is_int($food)||!isset(bb_rules()['foods'][$food])||!in_array($op,['list','withdraw','buy','price'],true))throw new DomainException('Invalid food listing.');
-    $id=$op==='list'?substr(hash('sha256',$uid.':'.$food),0,32):($b['id']??null);
+function bb269_stack_change(string $uid,array $b):array {
+    $op=$b['op']??null;$db=bb_db();
+    $chip=array_key_exists('chip',$b);
+    if($chip&&array_key_exists('food',$b))throw new DomainException('Choose one item type.');
+    $item=$chip?$b['chip']:$b['food'];
+    $catalog=$chip?array_column(bb_rules()['chips'],null,'id'):bb_rules()['foods'];
+    if(($chip?!is_string($item):!is_int($item))||!isset($catalog[$item])||!in_array($op,['list','withdraw','buy','price'],true))throw new DomainException('Invalid item listing.');
+    $id=$op==='list'?substr(hash('sha256',$uid.':'.$item),0,32):($b['id']??null);
     if(!is_string($id)||!preg_match('/^[a-f0-9]{32}$/D',$id))throw new DomainException('Invalid listing.');
-    $key='f256:'.$id;
+    $key=($chip?'c269:':'f256:').$id;
     $seller=$op==='buy'?(bb248_read($key,false)[0]??null):$uid;
     if(!$seller||($op==='buy'&&$seller===$uid))throw new DomainException('Listing unavailable.');
     $ids=array_unique([$seller,$uid]);sort($ids,SORT_STRING);
@@ -175,24 +181,29 @@ function bb256_food_change(string $uid,array $b):array {
         $v=bb248_read($key,true);
         if($op==='list'){
             if($v)throw new DomainException('Withdraw your existing stack first.');
-            $v=[$uid,0,'',bb_now(),$food,0,0];
-        }elseif(!$v||$v[0]!==$seller||$v[4]!==$food||$v[2]!==($b['quote']??null))throw new DomainException('Listing changed. Refresh and review it.');
+            $v=[$uid,0,'',bb_now(),$item,0,0];
+        }elseif(!$v||$v[0]!==$seller||$v[4]!==$item||$v[2]!==($b['quote']??null))throw new DomainException('Listing changed. Refresh and review it.');
         $n=$op==='withdraw'?$v[5]:($b['quantity']??0);
         if($op!=='price'&&(!is_int($n)||$n<1||$n>1000000))throw new DomainException('Choose a whole quantity.');
-        $have=$s['food'][$food]??0;
+        if($chip){
+            $copies=bb267_spares($uid);
+            $owned=in_array($item,$s['chips'],true);
+            if(!$owned&&$op!=='buy')throw new DomainException('Only spare chips can be listed.');
+            $have=$copies[$item]??0;
+        }else $have=$s['food'][$item]??0;
         if($op==='list'){
-            if($n>$have)throw new DomainException('Not enough food.');
+            if($n>$have)throw new DomainException($chip?'Not enough spare chips.':'Not enough food.');
             $v[5]=$n;
         }elseif($op==='withdraw')$v[5]=0;
         elseif($op==='buy'){
             if($n>$v[5])throw new DomainException('Not enough left.');
-            if($food===11&&!bb102_premium($uid))throw new DomainException('Chroma Candy requires Premium.');
+            if($item===11&&!bb102_premium($uid))throw new DomainException('Chroma Candy requires Premium.');
             $v[5]-=$n;
             $total=$n*$v[1];
             // Carry the fee remainder across partial purchases.
             $rem=$v[6]+$total%20;
             $fee=intdiv($total,20)+intdiv($rem,20);$v[6]=$rem%20;
-            $label=bb_rules()['foods'][$food]['name'].' ×'.$n;
+            $label=$catalog[$item]['name'].' ×'.$n;
             foreach($ids as $who){
                 $buy=$who===$uid;$delta=$buy?-$total:$total-$fee;
                 if($delta)bb247_post($who,$buy?'purchase':'sale',$delta,$n,[$label]);
@@ -204,8 +215,19 @@ function bb256_food_change(string $uid,array $b):array {
             if($v[1]>intdiv(PHP_INT_MAX,$v[5]))throw new DomainException('Total price too large.');
         }
         if($op!=='price'){
-            $s['food'][$food]=$have+($op==='list'?-$n:$n);
-            if($s['food'][$food]>1000000)throw new DomainException('Make room in your food inventory first.');
+            $next=$have+($op==='list'?-$n:$n);
+            if($chip){
+                if(!$owned){
+                    $s['chips'][]=$item;
+                    --$next;
+                }
+                if($next)$copies[$item]=$next;
+                else unset($copies[$item]);
+                bb267_store_spares($uid,$copies);
+            }else{
+                if($next>1000000)throw new DomainException('Make room in your food inventory first.');
+                $s['food'][$item]=$next;
+            }
             bb_sync_checkpoint($row);
             $db->prepare('UPDATE bb9_saves SET state_json=?,revision=revision+1,updated_at=? WHERE user_id=?')->execute([bb_state_json($s),bb_now(),$uid]);
         }
