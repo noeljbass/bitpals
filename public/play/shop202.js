@@ -37,6 +37,7 @@ const Shop202=(()=>{
   node('.shop-note').textContent=have?'Owned · Available to all your BitPals':'All 4 items · All your BitPals';
   const btn=node('.shop-action');
   btn.textContent=have?(wearing?'Remove ':'Equip ')+selected.name:'Get '+selected.group+' · $1.99';
+  node('.byte-choice')?.remove();
   const pending=!have&&info?.walletOrders?.[pack===4?'xsl-pack':selected.pack];
   if(pending&&!pending.resume){
    btn.disabled=true;btn.textContent='Payment in progress';btn.onclick=null;
@@ -76,6 +77,16 @@ const Shop202=(()=>{
     btn.textContent='Card · $1.99';
     node('small').textContent='50% off · Ask a parent before buying.'+(info.packRoutes.monero?' Monero purchases unlock automatically after 2 confirmations.':'');
    }
+  }
+  if(!pending&&!have&&pack!==4&&uid&&info?.byteShop&&navigator.onLine){
+   const sku=selected.pack;
+   const button=BitPalsCheckout.byteChoice(info,uid,sku,selected.group+' pack',node('small'),async result=>{
+    if(!current())return;
+    info.byteShop.balance=result.wallet.bytes;
+    await Wearables.load(true);
+    if(current()&&node('.pack-tray')){tryOn(items().indexOf(selected));node('small').textContent='Pack unlocked! Choose an accessory to equip.'}
+   });
+   if(button)btn.after(button);
   }
   if(pending){btn.disabled=true;node('small').textContent=pending.text;}
   btn.onclick=()=>{

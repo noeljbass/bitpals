@@ -38,7 +38,7 @@ function bb155_stats(bool $excludeOwner,int $now): array {
   if(count($v)!==5)continue;
   $health[]=['username'=>$r['username'],'build'=>(int)$v[0],'status'=>$v[1],'pending'=>(int)$v[2],'minutes'=>(int)$v[3],'at'=>(int)$v[4]];
  }
- return ['giftFoods'=>array_column(bb_rules()['foods'],'name'),'syncHealth'=>$health,'database'=>bb176_dashboard($now),'at'=>$now,'excludeOwner'=>$excludeOwner,'trackingStartedAt'=>$started?(int)$started:null,'metrics'=>$out,'days'=>array_values($days),'recentPlayers'=>$recent];
+ return ['economy'=>bb264_stats($users,$now),'giftFoods'=>array_column(bb_rules()['foods'],'name'),'syncHealth'=>$health,'database'=>bb176_dashboard($now),'at'=>$now,'excludeOwner'=>$excludeOwner,'trackingStartedAt'=>$started?(int)$started:null,'metrics'=>$out,'days'=>array_values($days),'recentPlayers'=>$recent];
 }
 function bb155_account_activity(string $uid): array {$q=bb_db()->prepare('SELECT last_seen,total_seconds FROM bb155_activity_users WHERE user_id=?');$q->execute([$uid]);$summary=$q->fetch()?:null;$q=bb_db()->prepare('SELECT day_key,seconds FROM bb155_activity_days WHERE user_id=? ORDER BY day_key');$q->execute([$uid]);return ['summary'=>$summary,'days'=>$q->fetchAll()];}
 function bb155_dispatch(string $action,string $method,array $u): void {
@@ -127,7 +127,7 @@ function bb243_upgrades(PDO $db,array &$users,array &$out,int $now):void {
   if(($items[$uid][$key]['at']??-1)>=$at)return;
   $items[$uid][$key]=['type'=>$type,'label'=>$label,'provider'=>$provider,'at'=>$at];
   $types[$type][$uid]=true;
-  if($provider!=='Complimentary'){
+  if($provider!=='Complimentary'&&$provider!=='Bytes'){
    $routes[$provider==='Stripe'?'stripe':'bastion'][$uid]=true;
    if($at>0)$payers[$uid]=true;
   }
@@ -173,6 +173,10 @@ function bb243_upgrades(PDO $db,array &$users,array &$out,int $now):void {
    $sku=in_array($r['sku'],bb204_ids(),true)?'xsl-pack':$r['sku'];
    if(in_array($sku,['xsl-pack','grainlet'],true))$add($r['buyer'],$sku,'Bastion Pay · Scruple',(int)$r['fulfilled']*1000);
   }
+ }
+ foreach($db->query("SELECT name,value FROM bb9_meta WHERE name LIKE 'unlock264:%'") as $r){
+  [, $id,$sku]=explode(':',$r['name'],3);
+  if(isset($users[$id]))$add($id,$sku,'Bytes',(int)$r['value']);
  }
  foreach($users as $uid=>&$u){
   $u['upgrades']=array_values($items[$uid]??[]);

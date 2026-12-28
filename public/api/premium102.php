@@ -7,7 +7,7 @@ function bb_bp_premium(string $uid):bool {
     $value=$q->fetchColumn();
     return is_string($value)&&preg_match('/^paid:bp-premium-[0-9a-f]{24}$/D',$value)===1;
 }
-function bb102_premium(string $uid): bool {$test=bb103_test($uid);return $test!==null?$test['premium']:($uid!==''&&(in_array($uid,bb_config()['supporter_user_ids']??[],true)||bb106_paid($uid)||bb_bp_premium($uid)));}
+function bb102_premium(string $uid): bool {$test=bb103_test($uid);return $test!==null?$test['premium']:($uid!==''&&(in_array($uid,bb_config()['supporter_user_ids']??[],true)||bb264_has($uid,'premium_once')||bb106_paid($uid)||bb_bp_premium($uid)));}
 function bb102_access(string $uid): array {return ['noticeReset'=>bb114_notice_reset($uid),'ownerId'=>$uid,'premium'=>bb102_premium($uid),'checkoutAvailable'=>bb106_public($uid)['available'],'test'=>['canToggle'=>bb103_can_test($uid),'override'=>bb103_test($uid)]];}
 function bb102_locked_skin(string $color): bool {return isset(bb_hunt_rules()['uncommon'][$color]);}
 function bb102_plain_skin(string $seed): string {return ['mint','peach','lavender','blue'][(bb_hash($seed.':color')>>16)%4];}

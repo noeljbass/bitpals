@@ -32,9 +32,9 @@ window.ByteWallet=(()=>{
   if(!rows.length)host.textContent='Scan a new code to earn your first Bytes.';
   for(const r of rows){
    const line=document.createElement('div'),name=document.createElement('span'),date=document.createElement('small'),amount=document.createElement('b');
-   name.textContent=r.kind==='trade-in'?'Trade received':r.kind==='trade-out'?'Trade sent':r.kind==='admin-grant'?'Admin gift':r.kind==='sale'?'Sold · '+r.item:r.kind==='purchase'?'Bought · '+r.item:r.kind==='cup'?'Daily Cup winner':r.kind==='legendary'?'Legendary victory':r.count===1?'Code scan':r.count+' code scans';
+   name.textContent=r.kind==='upgrade'?'Unlocked · '+r.item:r.kind==='trade-in'?'Trade received':r.kind==='trade-out'?'Trade sent':r.kind==='admin-grant'?'Admin gift':r.kind==='sale'?'Sold · '+r.item:r.kind==='purchase'?'Bought · '+r.item:r.kind==='cup'?'Daily Cup winner':r.kind==='legendary'?'Legendary victory':r.count===1?'Code scan':r.count+' code scans';
    date.textContent=new Date(r.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-   amount.textContent=(['purchase','trade-out'].includes(r.kind)?'−':'+')+String(r.amount).replace(/^-/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')+' B';name.append(date);line.append(name,amount);host.append(line);
+   amount.textContent=(['purchase','trade-out','upgrade'].includes(r.kind)?'−':'+')+String(r.amount).replace(/^-/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')+' B';name.append(date);line.append(name,amount);host.append(line);
   }
  }
  async function load(){

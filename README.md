@@ -4,7 +4,7 @@
 
 BitPals is a pixel pet game for browsers and installed web apps. Discover companions in barcodes or files, train them offline, then reconnect for trading, the Marketplace and competitions.
 
-**Source release 263.** This repository includes the BitPals PWA, game rules, PHP backend, site pages, database schemas, admin dashboard, merchant integration code and maintenance scripts. The [license](LICENSE) covers first-party code. Original artwork and branding are reserved. See [NOTICE.md](NOTICE.md) before redistributing assets.
+**Source release 264.** This repository includes the BitPals PWA, game rules, PHP backend, site pages, database schemas, admin dashboard, merchant integration code and maintenance scripts. The [license](LICENSE) covers first-party code. Original artwork and branding are reserved. See [NOTICE.md](NOTICE.md) before redistributing assets.
 
 ## Run locally
 
@@ -41,3 +41,7 @@ The included tests are local smoke checks. The hosted release additionally uses 
 ## Reporting issues
 
 Include browser, device and reproduction steps. Do not post recovery keys, files, account exports, payment details or live scan codes in issues. Report sensitive bugs privately to info@bitpals.net.
+
+## Byte economy
+
+The server debits 1,000,000 Bytes for lifetime Premium or 400,000 for a standard pack. Crypto-exclusive purchases remain separate. Daily discovery payouts step down after 100, 250, 500 and 1,000 unique scans per UTC day to 75%, 50%, 25% and 10%. Shop receipts and 30 rotating days of aggregate activity use the existing metadata table.

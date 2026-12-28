@@ -88,6 +88,7 @@ function bb248_change(string $uid,array $b):array {
                 $buy=$owner===$uid;
                 bb247_post($owner,$buy?'purchase':'sale',$buy?-$price:$price-intdiv($price,20),1,[$label]);
             }
+            bb264_market($price,intdiv($price,20),$pet);
             // Keep sale evidence as long as the corresponding sync checkpoints,
             // independently of the player's 24 most recent wallet entries.
             $prefix='sold248:'.$seller.':';
@@ -196,6 +197,7 @@ function bb256_food_change(string $uid,array $b):array {
                 $buy=$who===$uid;$delta=$buy?-$total:$total-$fee;
                 if($delta)bb247_post($who,$buy?'purchase':'sale',$delta,$n,[$label]);
             }
+            bb264_market($total,$fee);
         }
         if($op==='price'||$op==='list'){
             $v[1]=bb248_price($b['price']??null);

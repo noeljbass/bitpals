@@ -38,6 +38,38 @@ async function openWallet(event,form,status){
 }
 function cleanup(){lifecycle++;if(checkout){checkout.destroy();checkout=null;}}
 function el(tag,text,cls=''){const e=document.createElement(tag);e.textContent=text;e.className=cls;return e;}
+function byteChoice(info,owner,sku,label,status,done){
+ const price=info?.byteShop?.prices?.[sku];
+ if(!price||!owner||info.byteShop.owner!==owner)return null;
+ const balance=BigInt(info.byteShop.balance),cost=BigInt(price),fmt=n=>n.toLocaleString('en-US');
+ const button=el('button','','secondary button byte-choice');
+ button.type='button';button.dataset.byteSku=sku;
+ button.style.cssText='display:block;width:100%;margin:8px 0;padding:10px;line-height:1.4;height:auto;white-space:normal;border-radius:8px';
+ const short=price===1000000?'1 MB':'400 KB';
+ button.disabled=balance<cost;
+ button.textContent=button.disabled?short+' · '+fmt(cost-balance)+' Bytes to go':'Unlock with '+short;
+ const detail=el('small',fmt(balance)+' Bytes available');
+ detail.style.cssText='display:block;font-weight:normal;font-size:12px;color:inherit';
+ button.append(detail);
+ button.onclick=async()=>{
+  if(button.disabled||!confirm('Unlock '+label+' on this account for '+fmt(cost)+' Bytes?\n\nBalance after purchase: '+fmt(balance-cost)+' Bytes. This purchase is permanent.'))return;
+  button.disabled=true;button.textContent='Unlocking…';
+  let result;
+  try{result=await api('byte-unlock',{sku,owner,price})}
+  catch(error){
+   if(button.isConnected){button.textContent='Check and retry · '+short;button.disabled=false;status.textContent=error.message}
+   return;
+  }
+  if(typeof cloud!=='undefined'&&cloud.ownerId===owner&&cloud.access?.ownerId===owner){
+   cloud.access.wallet=result.wallet;window.ByteWallet?.refresh();
+  }
+  if(!button.isConnected)return;
+  button.textContent='Unlocked ✓';
+  try{await done(result)}catch{status.textContent='Unlocked. Reopen to refresh your account.'}
+ };
+ return button;
+}
+
 async function mount(host){cleanup();const stamp=lifecycle;host.replaceChildren();const top=el('div','','premium-heading');top.append(el('h2','BitPals Premium'));
 host.append(top,el('p','One-time upgrade · No subscription','premium-price'));const list=el('ul','');for(const text of ['16 exclusive monster families · 48 forms (3 per family)','Gradient, polka-dot and glass skins','Collectible habitats and playground color palettes'])list.append(el('li',text));host.append(list);if(typeof PremiumShowcase107!=='undefined'){const preview=el('details','','premium-preview');preview.open=host.id==='premium-page';const summary=el('summary','See Premium');const gallery=el('div');gallery.innerHTML=PremiumShowcase107;preview.append(summary,gallery);host.append(preview);}const status=el('p','Checking your account…','premium-message');status.setAttribute('role','status');host.append(status);if(!navigator.onLine){status.textContent='Connect to purchase Premium.';return;}let info;try{const s=await api('session');if(!alive(host,stamp))return;currentUser=s.user;csrf=s.csrf||csrf;if(!s.user){status.textContent='Sign in to choose the account receiving Premium.';const a=el('a','Sign in or create an account','button');a.href='/account/?mode=login&next=premium';host.append(a);return;}if(typeof cloud!=='undefined'&&cloud.mode==='verified'&&cloud.ownerId!==s.user.id){status.textContent='Sign in to the same account you are playing before purchasing.';return;}status.textContent='For account: '+s.user.username;info=(await api('billing-info')).billing;if(!alive(host,stamp))return;if(info.purchased||info.entitled){status.append(el('p','Premium active ✓'));host.append(playLink());return;}const choices=[],pending=info.walletOrders?.premium_once;
  if(pending)status.textContent=pending.text;
@@ -97,10 +129,18 @@ host.append(top,el('p','One-time upgrade · No subscription','premium-price'));c
  }
  group.append(row,note);host.append(group);
 }
+if(!pending){
+ const buyBytes=byteChoice(info,currentUser.id,'premium_once','Lifetime Premium',status,async()=>{
+  if(!alive(host,stamp))return;
+  cleanup();host.replaceChildren(el('h2','Premium unlocked ✓'),el('p','Lifetime access for '+currentUser.username),playLink());
+  if(typeof cloudSync==='function')await cloudSync(true);
+ });
+ if(buyBytes){choices.push(buyBytes);host.insertBefore(buyBytes,host.querySelector('.premium-bitcoin'))}
+}
 if(pending)return;
 if(!info.available){status.append(el('p','Cash checkout is temporarily unavailable. Please try again later.'));return;}if(info.mode==='test')status.append(el('p','TEST CHECKOUT · No real payment','premium-test-notice'));const button=el('button','Pay with cash · $4.99','button');button.type='button';button.style.width='100%';
 host.insertBefore(button,host.querySelector('.premium-bitcoin'));button.onclick=async()=>{if(!alive(host,stamp))return;button.disabled=true;choices.forEach(b=>b.disabled=true);const preview=host.querySelector('.premium-preview');if(preview)preview.open=false;status.textContent='Preparing secure payment…';try{if(typeof cloudSync==='function'){if(activeDrill||(battle&&!battle.done)||evolutionBusy)throw Error('Finish your current activity first.');await cloudSync(true);if(!alive(host,stamp))return;if(cloud.journal.length||cloud.request||cloud.syncing||cloud.conflict||cloud.error)throw Error('Finish syncing your progress before purchasing.');}const result=(await api('billing-create',{})).checkout;if(!alive(host,stamp))return;if(result.alreadyPurchased){status.textContent='Premium purchased ✓';host.append(playLink());return;}button.remove();host.querySelector('.premium-bitcoin')?.remove();if(result.completed){await complete(host,status,result.orderId);return;}await stripeJS();if(!alive(host,stamp))return;const frame=el('div','','premium-payment');host.append(frame);const stripe=Stripe(result.publishableKey),create=stripe.createEmbeddedCheckoutPage?.bind(stripe)||stripe.initEmbeddedCheckout?.bind(stripe);if(!create)throw Error('Secure checkout needs a browser update.');const candidate=await create({fetchClientSecret:async()=>result.clientSecret,onComplete:()=>{if(alive(host,stamp))complete(host,status,result.orderId);}});if(!alive(host,stamp)){candidate.destroy();return;}checkout=candidate;checkout.mount(frame);status.textContent='Secure payment for '+currentUser.username+'. Card details are handled by Stripe.';}catch(e){if(!alive(host,stamp))return;status.textContent=e.message;button.disabled=false;choices.forEach(b=>b.disabled=false);if(!button.isConnected)host.append(button);}};}catch(e){if(alive(host,stamp))status.textContent=e.message;}}
 function playLink(){if(typeof cloud!=='undefined'){const button=el('button','Back to playing','button');button.type='button';button.onclick=()=>document.querySelector('#purchase-dialog')?.close();return button;}const a=el('a','Open BitPals','button');a.href='/play/';return a;}
 async function complete(host,status,orderId){if(!host.isConnected||host.closest('dialog')&&!host.closest('dialog').open)return;cleanup();const stamp=lifecycle;host.querySelector('.premium-payment')?.remove();status.textContent='Confirming your payment…';try{for(let i=0;i<20;i++){const r=await api('billing-status',{orderId});if(!alive(host,stamp))return;if(r.purchased){status.textContent='Payment confirmed. Premium is unlocked for '+currentUser.username+'.';if(typeof cloudSync==='function')await cloudSync(false);if(!alive(host,stamp))return;if(r.access?.test?.override?.premium===false)status.textContent='Payment confirmed. End Free test mode in Settings to use Premium.';host.append(playLink());return;}if(['refunded','disputed'].includes(r.status)){status.textContent='Premium access is suspended for this payment. Your collection is saved.';host.append(playLink());return;}await new Promise(resolve=>setTimeout(resolve,1500));}if(!alive(host,stamp))return;status.textContent='Your payment is still being confirmed. Your account will unlock automatically after Stripe confirms it.';}catch(e){if(!alive(host,stamp))return;status.textContent='If payment completed, your purchase is saved to your account. Sign in again or reopen BitPals to refresh access.';}const retry=el('button','Check payment again','secondary');retry.type='button';retry.onclick=()=>{retry.remove();complete(host,status,orderId);};host.append(retry,playLink());}
 function open(){if(typeof activeDrill!=='undefined'&&(activeDrill||(battle&&!battle.done)||evolutionBusy)){if(typeof toast==='function')toast('Finish your activity first.');return;}let d=document.querySelector('#purchase-dialog');if(!d){d=document.createElement('dialog');d.id='purchase-dialog';d.className='premium-dialog';const close=el('button','×','premium-close');close.type='button';close.setAttribute('aria-label','Close Premium');close.onclick=()=>d.close();const host=el('div','','premium-content');d.append(close,host);d.addEventListener('close',cleanup);document.body.append(d);}d.showModal();mount(d.querySelector('.premium-content'));}
-document.addEventListener('DOMContentLoaded',()=>{const page=document.querySelector('#premium-page');if(page)mount(page);document.querySelectorAll('[data-open-premium]').forEach(button=>button.addEventListener('click',open));});return {open,mount,stripeJS,openWallet};})();
+document.addEventListener('DOMContentLoaded',()=>{const page=document.querySelector('#premium-page');if(page)mount(page);document.querySelectorAll('[data-open-premium]').forEach(button=>button.addEventListener('click',open));});return {open,mount,stripeJS,openWallet,byteChoice};})();
