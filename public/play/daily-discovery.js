@@ -1,0 +1,11 @@
+'use strict';
+// UTC days keep scan eligibility consistent across devices. Only current-day hashes persist.
+function scanTotal(s){return s.rulesVersion>=22&&s.scanLogVersion===1?s.scanTotal:new Set(s.scans||[]).size;}
+function dailyScans(s,at){if(s.rulesVersion<22)return false;let changed=false;if(s.scanLogVersion!==1||(s.scans||[]).some(c=>!/^d[0-9a-f]{16}$/.test(c))){s.scanTotal=Math.max(s.scanTotal||0,new Set(s.scans||[]).size,[0,10,100,1000][s.achievements?.unlocked?.scans||0]||0);s.scans=[];s.repeatClaims={};s.encounterClaims={};s.scanDay=0;s.scanLogVersion=1;changed=true;}const day=Math.floor(at/86400000);if(day>(s.scanDay||0)){s.scanDay=day;s.scans=[];s.repeatClaims={};s.encounterClaims={};changed=true;}return changed;}
+function scanKey(code){return 'd'+hash('daily-a:'+code).toString(16).padStart(8,'0')+hash('daily-b:'+code).toString(16).padStart(8,'0');}
+function practiceWinXP(level){return 32+2*(Math.max(1,Math.min(100,level||1))-1);}
+function reviewEncounters(){closeReveal();showPartners(true);}
+function dismissEncounter(id){if(!cloudCanAct()||state.rulesVersion<22)return;if(!confirm('Release this wild signal? Your captured buddies stay safe.'))return;cloudLog('wild-dismiss',{signalId:id});state.wild=state.wild.filter(w=>w.id!==id);save();$('#story-dialog').close();render();toast('Signal released. Room for a new discovery!');}
+
+function isFavorite(id){return (state.favoritePets||[]).includes(id)||!!monsterById(state.roster?.find(p=>p.instanceId===id)?.species)?.cryptoOnly;}
+function toggleFavorite(id){if(!cloudCanAct())return;if(state.rulesVersion<23)return toast('Connect and sync the favorite update first.');if(activeDrill||(battle&&!battle.done))return toast('Finish your activity first.');const target=state.roster.find(p=>p.instanceId===id);if(!target||monsterById(target.species)?.cryptoOnly)return;const on=!isFavorite(id);cloudLog('favorite',{petId:id,starred:on});state.favoritePets=(state.favoritePets||[]).filter(x=>x!==id);if(on)state.favoritePets.push(id);save();render();if($('#story-dialog').open){const p=state.roster.find(p=>p.instanceId===id);$('#story-dialog').close();openPetStory(p.species,p.evolutionSeen,id);}if(on)window.dispatchEvent(new CustomEvent('bitpals-guide-progress',{detail:'protect'}));toast(on?'★ Starred · Protected from fusion':'Unstarred · Available for fusion');}

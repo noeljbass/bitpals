@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Nostlet • BitPals</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="same-origin">
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:radial-gradient(ellipse at top,#59398f,#19132f 74%);color:#fff9e8;font:600 17px system-ui;text-align:center}
+main{width:min(92vw,410px);margin:18px auto}img{width:48%}article{background:#231939;border:3px solid #b395ff;border-radius:20px;overflow:hidden;box-shadow:0 7px #0d0c22}
+#sky{position:relative;background:linear-gradient(#473180,#7546b3 75%,#ad77eb 75%,#674694 78%);padding:18px 0 4px}
+#sky:before{content:"✦";color:#62f5ef;position:absolute;top:28%;left:11%;text-shadow:12px 60px #ffeaa1,56vw -10px #edbcff}
+#sky svg{width:clamp(150px,30vh,218px);display:block;margin:auto;animation:hop 2s steps(4) infinite} @keyframes hop{50%{transform:translateY(-7px)}}@media(prefers-reduced-motion:reduce){#sky svg{animation:none}}
+section{padding:18px}small{font:bold 14px monospace;color:#81fada;letter-spacing:2px}h1{margin:5px auto;font-size:30px}p{font-weight:400;margin:10px auto 15px;line-height:1.45}button,a{display:block;font:inherit;color:inherit;padding:11px;margin:6px auto;border:none;cursor:pointer;touch-action:manipulation}button,#join,#open{background:#65f6d1;color:#141330;padding:14px;width:100%;border-radius:11px;text-decoration:none;font-weight:800}button:disabled{opacity:.6}#status{font-size:15px;color:#ebdcff} [hidden]{display:none!important}
+</style></head>
+<body><main><img src="/assets/bitpals-logo-v57.png" alt="BitPals"><article><div id="sky"></div><section><small>NOSTR COMMUNITY GIFT</small><h1>Meet Nostlet</h1>
+<p>This little ostrich carries notes between relays. Give it a home in your playground.</p>
+<div id="status" role="status">Checking your invitation…</div>
+<button id="claim" hidden>Claim free Nostlet</button>
+<a id="join" hidden>Create a free account</a><a id="login" hidden>Sign in</a>
+<a href="/play/?account=1" id="open" hidden>Open playground</a>
+</section></article><p style="font-size:14px">One per account · Level 1 · Electric</p></main>
+<script src="/play/save-db186.js?v=186"></script>
+<script src="/play/hourly89.js?v=195"></script><script src="/play/skins.js?v=238"></script><script src="/play/content.js?v=258"></script>
+<script src="/play/families132.js?v=244"></script><script src="/assets/sprites.js?v=244"></script>
+<script>
+const el=id=>document.getElementById(id),gift=new URLSearchParams(location.search).get('gift')||'',claim=el('claim'),note=el('status');
+el('sky').innerHTML=spriteSVG('nostlet',0,'original','idle','none');
+async function request(action,data,csrf){
+ const r=await fetch('/api/?action='+action,{method:data?'POST':'GET',headers:{'X-BB-Client':'163','Content-Type':'application/json','X-CSRF-Token':csrf||''},cache:'no-store',body:data?JSON.stringify(data):undefined});
+ const j=await r.json();if(!r.ok||!j.ok)throw Error(j.error||'Please try again.');return j;
+}
+async function start(){
+ if(!/^[a-f0-9]{32}$/.test(gift)){note.textContent='Use the event link or QR code shared on Nostr.';el('open').hidden=false;return}
+ const {user,csrf}=await request('session');
+ if(!user){
+   note.textContent='Sign in to claim your gift.';
+   for(const id of ['join','login']){
+     el(id).href='/account/?mode='+(id==='join'?'signup':'login')+'&next=nostlet&gift='+gift;
+     el(id).hidden=false;
+   }
+   return;
+ }
+ el('open').hidden=false;
+ await SaveDB.ready;
+ const local=JSON.parse(SaveDB.getItem('byte-buddy-account-v9')||'null');
+ if(local?.journal?.length||local?.request){note.textContent='Save your progress in the playground first. Then come back to this link.';return}
+ note.textContent='Signed in as '+user.username;
+ claim.hidden=false;
+ claim.onclick=async()=>{
+   claim.disabled=true;
+   try{
+     const r=await request('nostlet-claim',{gift,owner:user.id},csrf);
+     claim.hidden=true;
+     note.textContent=r.already?'This account already claimed its Nostlet.':'Nostlet joined your collection! Look for the star in Pets.';
+     el('open').focus();
+   }catch(e){note.textContent=e.message;claim.disabled=false}
+ };
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+start().catch(()=>{note.textContent='Connect and reload to check your invitation.';el('open').hidden=false});
+</script></body></html>

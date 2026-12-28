@@ -1,0 +1,158 @@
+[
+  {
+    "id": "meadow",
+    "name": "Open Meadow",
+    "location": "A sunny field with a winding trail.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      8,
+      7,
+      468,
+      228
+    ],
+    "season": "spring"
+  },
+  {
+    "id": "forest",
+    "name": "Forest Trail",
+    "location": "A quiet path between tall fir trees.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      8,
+      276,
+      468,
+      228
+    ],
+    "season": "spring"
+  },
+  {
+    "id": "bamboo",
+    "name": "Bamboo Garden",
+    "location": "Stone steps in a bright bamboo grove.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      490,
+      546,
+      468,
+      228
+    ],
+    "season": "spring"
+  },
+  {
+    "id": "oasis",
+    "name": "Desert Oasis",
+    "location": "Palm shade beside a small blue spring.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      972,
+      7,
+      468,
+      228
+    ],
+    "season": "summer"
+  },
+  {
+    "id": "coastal-cove",
+    "name": "Coastal Cove",
+    "location": "Calm waves and a sheltered sandy beach.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      8,
+      546,
+      468,
+      228
+    ],
+    "season": "summer"
+  },
+  {
+    "id": "volcanic",
+    "name": "Volcanic Valley",
+    "location": "Warm lava channels beyond a rocky lookout.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      972,
+      816,
+      468,
+      228
+    ],
+    "season": "summer"
+  },
+  {
+    "id": "clay-mesa",
+    "name": "Red Clay Mesa",
+    "location": "Layered red cliffs beneath a warm sky.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      490,
+      7,
+      468,
+      228
+    ],
+    "season": "fall"
+  },
+  {
+    "id": "crystal-cave",
+    "name": "Crystal Cavern",
+    "location": "Cool crystals along a stone cavern floor.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      8,
+      816,
+      468,
+      228
+    ],
+    "season": "fall"
+  },
+  {
+    "id": "neon-rooftops",
+    "name": "Neon Rooftops",
+    "location": "A quiet roof above a pixel-lit city.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      490,
+      816,
+      468,
+      228
+    ],
+    "season": "fall"
+  },
+  {
+    "id": "snow-village",
+    "name": "Snowy Village",
+    "location": "Warm windows and snow-covered rooftops.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      490,
+      276,
+      468,
+      228
+    ],
+    "season": "winter"
+  },
+  {
+    "id": "moon-lake",
+    "name": "Moonlit Lake",
+    "location": "A wooden landing beneath a silver moon.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      972,
+      276,
+      468,
+      228
+    ],
+    "season": "winter"
+  },
+  {
+    "id": "cloud-islands",
+    "name": "Cloud Islands",
+    "location": "Grassy ledges above a wide cloud sea.",
+    "src": "/assets/habitats/chibi-approved-v82.png",
+    "crop": [
+      972,
+      546,
+      468,
+      228
+    ],
+    "season": "winter"
+  }
+]

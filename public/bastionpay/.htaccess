@@ -1,0 +1,5 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+RewriteEngine On
+RewriteBase /bastionpay/
+RewriteRule ^verify\.txt$ /bastionpay/index.php?proof=1 [L]

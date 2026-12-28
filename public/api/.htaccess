@@ -1,0 +1,77 @@
+Options -Indexes
+DirectoryIndex index.php
+<FilesMatch "^(signup-privacy\.php|event-history\.php|hunt-rules31\.json|elements31\.json|hunt\.php|hunt-rules\.json|elements30\.json|elements\.php|elements\.json|operations\.php|parents\.php|diagnostics\.php|calendar\.php|calendar\.json|account-security\.php|bootstrap\.php|engine(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31)?\.php|arena\.php|boss\.php|sync\.php|trades\.php|trade-invites\.php|schema\.sql|rules(?:9|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29|30|31)?\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "\.stage$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(billing106|premium102)\.php$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine43\.php|rules43\.json|hunt-rules43\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine44\.php|rules44\.json|hunt-rules44\.json|referrals115\.php)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine45\.php|rules45\.json|hunt-rules45\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine46\.php|rules46\.json|hunt-rules46\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine47\.php|rules47\.json|hunt-rules47\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine48\.php|rules48\.json|elements48\.json|hunt-rules48\.json|species-roles\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(cup141\.php|cup141-schema\.sql)$">
+Require all denied
+</FilesMatch>
+
+<Files "playbooks147-schema.sql">
+Require all denied
+</Files>
+
+<Files "leaderboards148.php">
+Require all denied
+</Files>
+
+<Files "share-cards149.php">
+Require all denied
+</Files>
+
+<FilesMatch "^(news150.php|news150-schema.sql)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^admin155(?:-schema)?\.(?:php|sql)$">
+Require all denied
+</FilesMatch>
+
+<Files "online156.php">
+Require all denied
+</Files>
+
+<FilesMatch "^(engine49\.php|rules49\.json|elements49\.json|hunt-rules49\.json|species-roles49\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^(engine50\.php|rules50\.json|elements50\.json|hunt-rules50\.json|species-roles50\.json)$">
+Require all denied
+</FilesMatch>
+
+<FilesMatch "^db-usage176\.php$">
+Require all denied
+</FilesMatch>

@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "Bit Pals",
+  "short_name": "Bit Pals",
+  "description": "Your pixel pocket companion.",
+  "start_url": "/play/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dce8dc",
+  "theme_color": "#293933",
+  "icons": [
+    {
+      "src": "/assets/pwa-192-v51.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-512-v51.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-maskable-192-v51.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/pwa-maskable-512-v51.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

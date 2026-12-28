@@ -1,0 +1,14 @@
+.byte-buddy-private/
+private/
+**/.env*
+*.pem
+*.key
+*.sqlite*
+*.log
+*.stage
+config.php
+node_modules/
+.DS_Store
+*.bak
+*.dump
+!tests/schema.sqlite.sql

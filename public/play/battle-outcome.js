@@ -1,0 +1,2 @@
+'use strict';
+const BattleOutcome=(()=>{const ACTION_LIMIT=100;function resolve(units,actions){if(units.every(u=>u.hp<=0))return {winner:null,decision:'double-knockout'};if(units.some(u=>u.hp<=0))return {winner:units[1].hp<=0?0:1,decision:'knockout'};if(actions<ACTION_LIMIT)return null;const left=units[0].hp*units[1].max,right=units[1].hp*units[0].max;return {winner:left===right?null:left>right?0:1,decision:left===right?'health-tie':'remaining-health'};}return {ACTION_LIMIT,resolve};})();

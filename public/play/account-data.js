@@ -1,0 +1,7 @@
+'use strict';
+const PocketAccountData=(()=>{
+const accountKey='byte-buddy-account-v9',marker='bitpals-deleted-account:';
+function isDeleted(uid){try{return !!uid&&!!localStorage.getItem(marker+uid);}catch{return false;}}
+function clear(uid){const saves=typeof SaveDB==="undefined"?localStorage:SaveDB;if(!uid)return;if(typeof RecoveryStorage182!=='undefined')RecoveryStorage182.clear(uid).catch(()=>{});try{localStorage.setItem(marker+uid,String(Date.now()));let c;try{c=JSON.parse(saves.getItem(accountKey)||'null');}catch{}if(c?.ownerId===uid){localStorage.removeItem('bitpals-local-friendly-v1');const ids=new Set((c.localState?.roster||[]).map(p=>p.instanceId));if(c.localState?.instanceId)ids.add(c.localState.instanceId);for(const k of ['byte-buddy-save-v1','byte-buddy-save-v1-v7-backup']){let s;try{s=JSON.parse(saves.getItem(k)||'null');}catch{}if(ids.has(s?.instanceId))saves.removeItem(k);}saves.removeItem(accountKey);}for(const k of Object.keys(localStorage))if(k.startsWith('bitpals-news150:'+uid+':')||k.startsWith('byte-buddy-recovery:'+uid+':')||k==='bitpals-quick-guide-v1:account:'+uid||['bitpals-evolution-moments-v84:','bitpals-wearables-v84:','bitpals-habitats-v83:','bitpals-guide-skins-v1:'].some(prefix=>k===prefix+uid))localStorage.removeItem(k);if(localStorage.getItem('bitpals-guide-new-account')===uid)localStorage.removeItem('bitpals-guide-new-account');}catch{}}
+return {isDeleted,clear};
+})();

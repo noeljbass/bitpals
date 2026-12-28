@@ -1,0 +1,393 @@
+{
+  "version": 10,
+  "monsters": [
+    {
+      "id": "cinder",
+      "names": [
+        "Cinder",
+        "Flarejaw",
+        "Blazehorn"
+      ],
+      "hp": 60,
+      "atk": 6,
+      "def": 3,
+      "color": "peach",
+      "tactic": "aggressive"
+    },
+    {
+      "id": "moss",
+      "names": [
+        "Mossbit",
+        "Brambleback",
+        "Groveguard"
+      ],
+      "hp": 64,
+      "atk": 5,
+      "def": 4,
+      "color": "mint",
+      "tactic": "defensive"
+    },
+    {
+      "id": "echo",
+      "names": [
+        "Echo",
+        "Nightwing",
+        "Voidwing"
+      ],
+      "hp": 56,
+      "atk": 7,
+      "def": 2,
+      "color": "lavender",
+      "tactic": "defensive"
+    },
+    {
+      "id": "ripple",
+      "names": [
+        "Ripple",
+        "Riverfin",
+        "Tidecrest"
+      ],
+      "hp": 60,
+      "atk": 6,
+      "def": 3,
+      "color": "blue",
+      "tactic": "defensive"
+    },
+    {
+      "id": "volt",
+      "names": [
+        "Voltkit",
+        "Sparkpaw",
+        "Thunderlynx"
+      ],
+      "hp": 52,
+      "atk": 8,
+      "def": 2,
+      "color": "peach",
+      "tactic": "aggressive"
+    },
+    {
+      "id": "pebble",
+      "names": [
+        "Pebble",
+        "Cragback",
+        "Monolith"
+      ],
+      "hp": 70,
+      "atk": 5,
+      "def": 4,
+      "color": "mint",
+      "tactic": "defensive"
+    },
+    {
+      "id": "frost",
+      "names": [
+        "Frostlet",
+        "Icewing",
+        "Glacierbeak"
+      ],
+      "hp": 62,
+      "atk": 6,
+      "def": 3,
+      "color": "blue",
+      "tactic": "defensive"
+    },
+    {
+      "id": "bloom",
+      "names": [
+        "Bloomlet",
+        "Petalisk",
+        "Thornqueen"
+      ],
+      "hp": 58,
+      "atk": 6,
+      "def": 3,
+      "color": "lavender",
+      "tactic": "defensive"
+    },
+    {
+      "id": "dusk",
+      "names": [
+        "Duskcat",
+        "Moonclaw",
+        "Eclipsaber"
+      ],
+      "hp": 54,
+      "atk": 8,
+      "def": 2,
+      "color": "lavender",
+      "tactic": "aggressive"
+    },
+    {
+      "id": "shell",
+      "names": [
+        "Shellby",
+        "Spiralock",
+        "Fortishell"
+      ],
+      "hp": 68,
+      "atk": 5,
+      "def": 4,
+      "color": "peach",
+      "tactic": "defensive"
+    },
+    {
+      "id": "puff",
+      "names": [
+        "Puffgeist",
+        "Mistshade",
+        "Cloudphantom"
+      ],
+      "hp": 56,
+      "atk": 7,
+      "def": 2,
+      "color": "blue",
+      "tactic": "defensive"
+    },
+    {
+      "id": "fang",
+      "names": [
+        "Fanglet",
+        "Howlback",
+        "Stormwolf"
+      ],
+      "hp": 60,
+      "atk": 7,
+      "def": 2,
+      "color": "mint",
+      "tactic": "aggressive"
+    },
+    {
+      "id": "fin",
+      "names": [
+        "Finbit",
+        "Reefjaw",
+        "Abyssfang"
+      ],
+      "hp": 60,
+      "atk": 7,
+      "def": 2,
+      "color": "blue",
+      "tactic": "aggressive"
+    },
+    {
+      "id": "gear",
+      "names": [
+        "Gearling",
+        "Cogknight",
+        "Ironwarden"
+      ],
+      "hp": 66,
+      "atk": 5,
+      "def": 4,
+      "color": "peach",
+      "tactic": "defensive"
+    },
+    {
+      "id": "glint",
+      "names": [
+        "Glint",
+        "Lanternbug",
+        "Aurorafly"
+      ],
+      "hp": 60,
+      "atk": 6,
+      "def": 3,
+      "color": "blue",
+      "tactic": "defensive",
+      "eventOnly": true
+    },
+    {
+      "id": "spore",
+      "names": [
+        "Sporebud",
+        "Capstomp",
+        "Mycoguard"
+      ],
+      "hp": 64,
+      "atk": 6,
+      "def": 3,
+      "color": "lavender",
+      "tactic": "defensive"
+    }
+  ],
+  "foods": [
+    {
+      "name": "Crunch Byte",
+      "emoji": "\ud83c\udf6a",
+      "energy": 18,
+      "mood": 5
+    },
+    {
+      "name": "Jelly Bit",
+      "emoji": "\ud83c\udf47",
+      "energy": 12,
+      "mood": 12
+    },
+    {
+      "name": "Sunny Nibble",
+      "emoji": "\ud83c\udf4a",
+      "energy": 15,
+      "mood": 8
+    },
+    {
+      "name": "Cloud Puff",
+      "emoji": "\u2601\ufe0f",
+      "energy": 10,
+      "mood": 15
+    },
+    {
+      "name": "Leaf Crisp",
+      "emoji": "\ud83e\udd6c",
+      "energy": 22,
+      "mood": 4
+    }
+  ],
+  "chips": [
+    {
+      "id": "pulse",
+      "name": "Pulse Pop",
+      "icon": "\u2726",
+      "desc": "A ranged blast. 9 bonus damage.",
+      "range": 5,
+      "damage": 9
+    },
+    {
+      "id": "shield",
+      "name": "Leaf Shield",
+      "icon": "\u2748",
+      "desc": "Blocks part of the next attack.",
+      "range": 0,
+      "damage": 0
+    },
+    {
+      "id": "dash",
+      "name": "Dash Bonk",
+      "icon": "\u279c",
+      "desc": "A close-range hit. 16 bonus damage.",
+      "range": 1,
+      "damage": 16
+    },
+    {
+      "id": "spark",
+      "name": "Spark Shot",
+      "icon": "\u03df",
+      "desc": "A bright ranged shot. 13 bonus damage.",
+      "range": 5,
+      "damage": 13
+    },
+    {
+      "id": "comet",
+      "name": "Comet Ping",
+      "icon": "\u2727",
+      "desc": "Homecoming event chip. 11 bonus damage, range 3.",
+      "range": 3,
+      "damage": 11,
+      "eventOnly": true
+    }
+  ],
+  "balance": {
+    "cost": 10,
+    "rest": 30,
+    "drillXP": 10,
+    "bonusXP": 2,
+    "varietyXP": 8,
+    "scanXP": 2,
+    "scanXPCount": 12,
+    "chipChance": 6,
+    "chipPity": 4,
+    "firstChipPity": 3,
+    "firstWinXP": 6,
+    "limits": {
+      "health": 160,
+      "attack": 18,
+      "defense": 10,
+      "discipline": 95
+    },
+    "soft": {
+      "health": 140,
+      "attack": 14,
+      "defense": 8,
+      "discipline": 85
+    },
+    "steps": {
+      "health": 4,
+      "attack": 1,
+      "defense": 1,
+      "discipline": 2
+    }
+  },
+  "opponents": [
+    {
+      "id": "sprout",
+      "name": "Sproutbot",
+      "species": "moss",
+      "stage": 0,
+      "color": "mint",
+      "hp": 45,
+      "atk": 5,
+      "def": 2,
+      "discipline": 65,
+      "strategy": "aggressive",
+      "chips": [
+        "pulse"
+      ],
+      "tier": "ROOKIE",
+      "hint": "A friendly learner. Closes in for little bonks."
+    },
+    {
+      "id": "rush",
+      "name": "Cinder Rush",
+      "species": "cinder",
+      "stage": 1,
+      "color": "peach",
+      "hp": 70,
+      "atk": 8,
+      "def": 3,
+      "discipline": 80,
+      "strategy": "aggressive",
+      "chips": [
+        "dash",
+        "spark"
+      ],
+      "tier": "STRIKER",
+      "hint": "Charges into close range. Guard its heavy hits."
+    },
+    {
+      "id": "bastion",
+      "name": "Moss Bastion",
+      "species": "moss",
+      "stage": 1,
+      "color": "mint",
+      "hp": 90,
+      "atk": 6,
+      "def": 5,
+      "discipline": 90,
+      "strategy": "defensive",
+      "chips": [
+        "shield",
+        "pulse"
+      ],
+      "tier": "GUARDIAN",
+      "hint": "Responds to attacks with shields. Watch for openings."
+    },
+    {
+      "id": "echo",
+      "name": "Echo Scout",
+      "species": "echo",
+      "stage": 1,
+      "color": "lavender",
+      "hp": 60,
+      "atk": 7,
+      "def": 3,
+      "discipline": 85,
+      "strategy": "ranged",
+      "chips": [
+        "spark",
+        "pulse"
+      ],
+      "tier": "RANGER",
+      "hint": "Lines up shots and keeps its distance. Corner it."
+    }
+  ]
+}

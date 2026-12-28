@@ -1,0 +1,28 @@
+Options -Indexes
+DirectoryIndex index.html index.php
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set X-Frame-Options "DENY"
+<FilesMatch "^(sw\.js|manifest\.json|index\.html)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>
+
+<FilesMatch "\.stage$">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^www\.bitpals\.net$ [NC]
+RewriteRule ^ https://bitpals.net%{REQUEST_URI} [R=308,L]
+RewriteCond %{HTTP_HOST} ^bitpals\.net$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://bitpals.net%{REQUEST_URI} [R=308,L]
+RewriteCond %{HTTP_HOST} ^bitball\.bastiontech\.org$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://bitball.bastiontech.org%{REQUEST_URI} [R=308,L]
+RewriteCond %{HTTP_HOST} ^bitball\.bastiontech\.org$ [NC]
+RewriteRule ^$ https://bitpals.net/ [R=302,L]
+</IfModule>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Treasure hunts · BitPals</title>
+<link rel="stylesheet" href="hunt.css"></head><body>
+<a href="/admin/">← Dashboard</a><h1>Treasure hunts</h1>
+<p id="status" role="status">Checking access…</p>
+<main hidden>
+<section><button id="reload">Refresh</button> <a href="/play/">Open playground</a>
+<h2 id="current"></h2><p id="rules"></p><div id="actions"></div></section>
+<form autocomplete="off">
+<h2>New hunt</h2>
+<label>Player title<input name="title" required maxlength="60" value="Hidden treasure"></label>
+<label>Optional public clue<textarea name="clue" maxlength="240"></textarea></label>
+<label>Prize in sats<input name="amount" type="number" min="1" max="1000000" required></label>
+<h3>Secret solution</h3>
+<div class="grid">
+<label>Medal<select name="badge"></select></label>
+<label>Consecutive taps<input name="taps" type="number" min="1" max="60" required></label>
+<label>Minimum medal<select name="tier"><option value="0">Any</option><option value="1">Bronze</option><option value="2">Silver</option><option value="3">Gold</option><option value="4">Rainbow</option></select></label>
+<label>Minimum forms<input name="forms" type="number" min="0" max="200" required></label>
+<label>Exact level (0 for any)<input name="level" type="number" min="0" max="100" required></label>
+<label>Required chip<select name="first"></select></label>
+<label>Other chip<select name="second"></select></label></div>
+<p>Synced progress only. Chip order doesn’t matter. A different medal or a gap over ten seconds resets the sequence.</p>
+<label><input name="practice" type="checkbox" checked> Private rehearsal · admin only, no payout</label>
+<fieldset hidden disabled><legend>Live prize</legend>
+<p>Use a fresh, unlocked CashuB token from a mint you trust. Only format and face value are checked. Keep a secure backup and never spend or share it while reserved. Anyone with the token can redeem it.</p>
+<label>CashuB token<input type="password" autocomplete="off" name="token" maxlength="32768" required></label>
+<label><input type="checkbox" name="verified" required> I checked the prize in my wallet and reserved it for this hunt.</label></fieldset>
+<button>Create paused hunt</button></form>
+<section><h2>History</h2><div id="past"></div></section>
+</main><script src="hunt.js"></script></body></html>

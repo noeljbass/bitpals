@@ -1,0 +1,15 @@
+CREATE TABLE IF NOT EXISTS bb147_playbooks (
+ user_id CHAR(32) NOT NULL PRIMARY KEY,
+ data_json LONGTEXT NOT NULL,
+ revision BIGINT NOT NULL DEFAULT 0,
+ updated_at BIGINT NOT NULL,
+ FOREIGN KEY (user_id) REFERENCES bb9_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS bb147_playbook_ops (
+ user_id CHAR(32) NOT NULL,
+ op_id CHAR(36) NOT NULL,
+ digest CHAR(64) NOT NULL,
+ created_at BIGINT NOT NULL,
+ PRIMARY KEY(user_id,op_id),
+ FOREIGN KEY (user_id) REFERENCES bb9_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

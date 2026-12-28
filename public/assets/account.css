@@ -1,0 +1,73 @@
+/* Account pages share the landing palette and supplied logo. */
+.account-page{min-height:100svh;display:flex;flex-direction:column;background:#f3f1e7;color:#263e34}
+.account-page .site-header{width:100%;max-width:1240px;margin:0 auto;padding:18px 32px;gap:24px}
+.account-page .header-brand-logo{display:block;width:185px;height:auto;max-height:66px;object-fit:contain}
+.account-page .site-header .button.small{font-size:12px;padding:11px 15px;min-height:42px}
+.account-page .site-header nav{gap:25px;font-size:13px}.account-page .site-header nav>a{display:inline-flex;align-items:center;min-height:42px;white-space:nowrap}
+.account-page main{flex:1;width:100%;min-width:0}
+.account-page .account-main{max-width:none;margin:0;padding:40px 24px 64px}
+.account-page .account-layout,.account-page .account-layout.signed-in{display:block;width:min(100%,510px);max-width:510px;margin:0 auto;padding:0;min-height:0}
+.account-page .account-card{padding:30px 32px;background:#fffef5;border:1px solid #bdc9b8;border-radius:8px;box-shadow:5px 5px 0 #dce3d5;min-width:0}
+.account-page h1{font-size:30px;line-height:1.2;letter-spacing:-1px;margin:0 0 22px;text-align:center;text-wrap:balance}
+.account-page .account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0 0 25px;border-bottom:1px solid #bdc9b8}
+.account-page .account-tabs button{min-height:44px;padding:9px 6px 12px;font-size:14px;border:0;border-bottom:3px solid transparent;background:none;color:#64715e}
+.account-page .account-tabs button.active{color:#263e34;border-bottom-color:#38684c}
+.account-page label{font-size:14px;line-height:1.5;margin:15px 0 0}
+.account-page input:not([type=radio]):not([type=checkbox]){font-size:16px;line-height:1.4;margin-top:7px;padding:11px 12px;min-height:46px;border:1px solid #a4b59e;background:#fffef8;border-radius:4px;color:#263e34}
+.account-page .field-help{font-size:13px;line-height:1.55;margin:7px 0 0;color:#5b6c5e}
+.account-page .form-help{font-size:14px;line-height:1.65;color:#526252;margin:0 0 18px}
+.account-page .starter-options{padding:0;margin:22px 0 0;border:0;min-width:0}
+.account-page .starter-options legend{font-size:15px;font-weight:bold;padding:0;margin-bottom:11px}
+.account-page .form-starters{gap:10px;margin:0;min-width:0}
+.account-page .form-starters label{margin:0;min-width:0}
+.account-page .form-starters input{position:absolute;left:8px;top:8px;accent-color:#38684c}
+.account-page .form-starters span{border-radius:5px;padding:18px 4px 10px;min-width:0}
+.account-page .form-starters img{width:90px;height:90px;max-width:100%;object-fit:contain;image-rendering:pixelated}
+.account-page .form-starters b{font-size:14px;line-height:1.5}
+.account-page .terms-check{display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.7;margin:20px 0}
+.account-page .terms-check input{flex:none;margin:5px 0 0;width:16px;height:16px;accent-color:#38684c}
+.account-page .terms-check a{font-weight:bold;text-underline-offset:3px}
+.account-page .primary,.account-page .button{font-size:14px;line-height:1.4;min-height:47px;padding:12px 18px}
+.account-page #auth-form>.primary{margin-top:20px}
+.account-page #auth-form:has(.terms-check)>.primary{margin-top:0}
+.account-page .form-link{font-size:14px;min-height:44px;margin:14px auto 0;padding:8px;color:#263e34}
+.account-page .message{font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+.account-page .recovery-key{padding:16px;font-size:16px;line-height:1.8;border:2px dashed #79916c;border-radius:4px;background:#e7eedb;user-select:all;overflow-wrap:anywhere}
+.account-page .account-actions{display:grid;gap:12px;margin:24px 0 0}
+.account-page .account-actions .primary,.account-page .account-actions .secondary{width:100%;min-height:47px;font-size:14px}
+.account-page .account-username{text-align:center;font-size:15px;line-height:1.5;color:#526252;margin:-10px 0 20px;overflow-wrap:anywhere}
+.account-page .pet-summary{margin:0;padding:14px;background:#e7eddc;gap:18px;min-width:0;border-radius:5px}
+.account-page .pet-summary img{width:94px;height:94px;object-fit:contain;flex:none;image-rendering:pixelated}
+.account-page .pet-summary>div{min-width:0;overflow-wrap:anywhere}
+.account-page .pet-summary strong{font-size:18px;line-height:1.4}.account-page .pet-summary p{font-size:14px;line-height:1.5;margin:6px 0 0}
+.account-page .saved-time{font-size:13px;line-height:1.6;color:#5b6c5e;margin:13px 0 0;text-align:center}
+.account-page .save-notice{padding:12px;margin:16px 0 0;background:#f8edce;border:1px solid #cebc88;font-size:14px;line-height:1.6}
+.account-page .account-shortcuts{display:flex;justify-content:center;gap:28px;font-size:14px}.account-page .account-shortcuts a{min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+.account-page #grownup-account{border-top:1px solid #bdc9b8;margin-top:20px}
+.account-page #grownup-account summary{cursor:pointer;min-height:46px;padding:15px 0;font-size:15px;font-weight:bold}
+.account-page #grownup-account .form-help{font-size:13px;margin:0 0 14px}
+.account-page .account-option-links{display:grid;gap:0}
+.account-page .account-option-links a{font-size:14px;min-height:42px;padding:10px 0;text-underline-offset:4px}
+.account-page #logout{margin:8px 0 0;padding-left:0}
+.account-page .account-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:27px 24px;background:#173a31}
+.account-page .footer-brand{display:block;width:230px;max-width:85%}.account-page .footer-brand img{width:100%;height:auto;display:block}
+.account-page .account-footer nav{display:flex;justify-content:center;gap:10px 25px;flex-wrap:wrap}
+.account-page .account-footer nav a{font-size:13px;min-height:40px;display:inline-flex;align-items:center;text-underline-offset:4px}
+/* Data/deletion keeps its explicit confirmation controls. */
+.account-page .account-management{width:100%;max-width:640px;margin:0 auto;padding:40px 24px 64px;text-align:center}
+.account-page .account-management h1{margin:0 0 14px}
+.account-page .manage-intro{font-size:15px;line-height:1.6;margin:0;color:#526252}
+.account-page .parent-card{text-align:left;margin:25px 0 0;padding:26px;border-width:1px;box-shadow:5px 5px 0 #dce3d5}
+.account-page .parent-card h2{font-size:23px;line-height:1.3;overflow-wrap:anywhere}
+.account-page .parent-card p,.account-page .parent-card li{font-size:14px;line-height:1.7}
+.account-page .parent-card .tool-help{font-size:13px;line-height:1.6;color:#526252}
+.account-page .parent-card .back-link{margin:20px 0 0}
+.account-page .parent-card form{gap:12px}
+.account-page .parent-card label{margin:0;font-size:14px}
+.account-page .parent-actions{margin-top:6px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.account-page .parent-actions button{font-size:14px;min-height:47px;padding:11px 12px}
+.account-page .parent-card .parent-check{font-weight:normal;font-size:14px;line-height:1.6}
+.account-page .parent-card .parent-check input{width:20px;min-height:20px;height:20px;margin:2px 0 0;accent-color:#38684c}
+.account-page #parent-message{font-size:14px;line-height:1.65;text-align:left;color:#263e34}.account-page #parent-message.error{color:#9a3325}
+@media(max-width:650px){.account-page .site-header{flex-direction:column;gap:6px;padding:12px 18px}.account-page .header-brand-logo{width:155px;max-height:52px}.account-page .site-header nav{justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;width:100%}.account-page .site-header nav>a:not(.button){display:inline-flex}.account-page .site-header .button.small{font-size:11px;padding:9px 11px;min-height:40px}.account-page .account-main{padding:25px 18px 42px}.account-page .account-card{padding:24px 22px}.account-page h1{font-size:28px}.account-page .account-management{padding:27px 18px 45px}.account-page .parent-card{padding:22px}.account-page .parent-actions{grid-template-columns:1fr}.account-page .account-footer{padding:24px 18px;gap:8px}.account-page .account-footer nav{gap:6px 18px}}
+@media(max-width:380px){.account-page .site-header nav{gap:10px;font-size:11px}.account-page .account-main{padding-inline:14px}.account-page .account-card{padding:22px 17px}.account-page .form-starters{gap:6px}.account-page .form-starters img{width:76px;height:76px}.account-page .form-starters b{font-size:13px}.account-page .pet-summary{padding:10px;gap:12px}.account-page .pet-summary img{width:76px;height:76px}.account-page .pet-summary strong{font-size:16px}.account-page .pet-summary p{font-size:13px}.account-page .account-management{padding-inline:14px}.account-page .parent-card{padding:19px}}

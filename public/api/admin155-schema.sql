@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS bb155_activity_users (
+ user_id CHAR(32) PRIMARY KEY,last_seen BIGINT NOT NULL,total_seconds DOUBLE NOT NULL DEFAULT 0,
+ FOREIGN KEY(user_id) REFERENCES bb9_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS bb155_activity_days (
+ user_id CHAR(32) NOT NULL,day_key CHAR(10) NOT NULL,seconds DOUBLE NOT NULL DEFAULT 0,
+ PRIMARY KEY(user_id,day_key),FOREIGN KEY(user_id) REFERENCES bb9_users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

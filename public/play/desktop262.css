@@ -1,0 +1,101 @@
+@media(min-width:1080px) and (min-height:660px) and (pointer:fine){
+html body[data-screen]{display:block;padding:0;overflow:auto;background:var(--ui-outer);height:auto;min-height:100dvh}
+body[data-screen] main.device{width:min(100%,1560px);height:auto;min-height:100dvh;max-width:none;margin:auto;display:grid;grid-template-columns:clamp(166px,14.5vw,220px) minmax(0,1fr) clamp(240px,21vw,310px);grid-template-rows:76px 1fr 32px;gap:16px clamp(14px,1.7vw,28px);padding:0 2.5vw 8px;box-sizing:border-box;border:none;border-radius:0;background:transparent;box-shadow:none;position:relative;overflow:visible;color:var(--ui-shell-ink);font:16px 'Segoe UI',sans-serif;letter-spacing:normal}
+body[data-screen] .device-header{grid-area:1/1/2/4;display:flex;gap:16px;background:var(--ui-shell);width:auto;height:100%;margin:0 -2.5vw;padding:0 2.5vw;align-items:center}
+#panel .codex-grid .codex-tile>span{width:100%;max-width:112px;justify-self:center;display:grid;place-items:center}
+#panel .codex-grid .codex-tile>span>svg{max-height:112px;margin:auto;object-fit:contain}
+#desk-logo{width:188px;height:70px;object-fit:contain;margin-right:auto}
+.device .device-header .pet-identity{width:auto;max-width:28%;flex:none;order:5}
+.device #customize{font:600 18px 'Segoe UI';color:var(--ui-shell-ink)}
+.device #pet-subtitle{font:13px 'Segoe UI'}
+.device #settings,.device #open-news{border-radius:9px;height:42px;width:auto;min-width:48px;font:600 15px 'Segoe UI';padding:0 12px}
+.device #settings{display:flex;gap:7px;align-items:center}
+.device #settings:after{content:'Settings'}
+.device #header-energy{display:none}
+body[data-screen] .device-bottom{grid-area:3/1/4/4;height:32px;padding:0;border-top:1px solid var(--ui-line);position:static}
+.device-bottom #cloud-badge{color:var(--ui-shell-ink);font:13px Consolas}
+.device-bottom #pocket-label{position:absolute;top:20px;left:36%;margin:0;z-index:3}
+.device-bottom #byte-open{color:var(--ui-shell-ink);font:bold 17px Consolas;min-height:38px}
+.device-bottom #byte-open svg{width:21px;height:21px}
+.device .lcd nav{display:none!important}
+#desk-menu{grid-area:2/1;align-self:start}
+#desk-info{grid-area:2/3;align-self:start;display:grid;gap:14px;color:var(--ui-ink)}
+#desk-menu :is(button,a),#desk-info button,#desk-scene button,#desk-bag button,#desk-quick button{font:600 15px 'Segoe UI';letter-spacing:normal;display:flex;align-items:center;color:inherit;cursor:pointer;background:transparent;gap:13px;border:none;border-radius:9px;text-decoration:none;padding:9px 4px;box-shadow:none}
+#desk-menu :is(button,a){width:100%;padding:14px 10px;margin-bottom:4px;font-size:16px}
+#desk-menu [aria-current=page],#desk-menu :is(a,button):hover{background:var(--ui-accent);color:var(--ui-on-accent)}
+#desk-menu hr,#desk-info hr{border:0;border-top:1px solid var(--ui-line);margin:15px 0}
+#desk-info section,#desk-bag,.device #desk-quick{border:1px solid var(--ui-line);border-radius:15px;background:var(--ui-panel);min-width:0;padding:16px}
+#desk-info section{padding-top:10px}
+#desk-info strong,#desk-bag strong{font-size:19px;overflow-wrap:anywhere}
+#desk-info small{color:var(--ui-muted)}
+#desk-info .desk-row,#desk-bag .desk-row{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:31px}
+#desk-info button,#desk-bag .desk-row button,#desk-quick button:last-child{color:var(--ui-accent);white-space:nowrap}
+#desk-info button:hover,#desk-quick button:hover,#desk-bag button:hover{text-decoration:underline}
+#desk-info progress{accent-color:var(--ui-accent);display:block;width:100%;height:14px;margin:0 0 5px}
+#desk-info .desk-chip{color:var(--ui-ink);width:100%;white-space:normal;text-align:left}
+#desk-info .desk-chip svg{width:44px;height:44px;background:var(--ui-soft);border-radius:7px;padding:4px}
+#desk-info section.desk-event{padding-top:16px;background:linear-gradient(125deg,var(--ui-soft),var(--ui-panel))}
+#desk-info .desk-event button{white-space:normal}
+body[data-screen] .device .lcd{grid-area:2/2;position:relative;width:100%;max-width:660px;justify-self:center;height:clamp(610px,calc(100dvh - 148px),900px);min-height:0;box-sizing:border-box;border-radius:15px;border:1px solid var(--ui-line);box-shadow:none}
+body[data-screen] .lcd:after{display:none}
+body[data-screen=feed] .device .lcd{display:grid;max-width:none;background:transparent;height:auto;grid-template-rows:clamp(264px,calc(100dvh - 514px),475px) auto;gap:14px;align-content:start;border:0;overflow:visible}
+body[data-screen=feed] .device .pet-card #habitat{width:100%;height:100%;border:1px solid var(--ui-line);box-sizing:border-box;padding:0;margin:0;border-radius:16px;overflow:hidden}
+body[data-screen=feed] #habitat #pet{height:clamp(130px,18vh,205px);width:clamp(130px,18vh,205px);bottom:7%}
+#desk-scene{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;z-index:4;pointer-events:none}
+#desk-scene button{background:var(--ui-shell);color:var(--ui-shell-ink);pointer-events:auto;padding:9px 15px}
+body[data-screen=feed] .device .activities{padding:0;overflow:visible}
+body[data-screen=feed] .device #panel{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(210px,1fr);grid-template-rows:auto auto auto auto;gap:10px 12px;align-content:start;overflow:visible;font:15px 'Segoe UI';color:var(--ui-ink)}
+body[data-screen=feed] #panel .screen-heading{grid-area:1/1/2/3;padding:12px;align-items:center;background:var(--ui-panel);border:2px dashed var(--ui-line);border-radius:14px;gap:10px}
+body[data-screen=feed] #panel .screen-heading button.secondary{border-radius:9px;padding:8px;min-height:44px;font:600 15px 'Segoe UI';cursor:pointer}
+body[data-screen=feed] #panel .screen-heading #open-dive{display:flex;align-items:center;text-align:left;gap:12px;flex:2;order:-1;background:none;color:var(--ui-ink);border:0;box-shadow:none;font-size:18px}
+#open-dive small{display:block;font-size:13px;font-weight:400}
+#open-dive svg{width:34px;height:34px;color:var(--ui-accent);flex:none}
+#desk-bag{grid-area:2/1/4/2;padding:9px 14px 16px}
+.desk-foods{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:6px}
+#desk-bag .desk-foods button,#desk-quick button[data-buddy]{background:var(--ui-soft);border:2px solid transparent;position:relative;display:grid;place-items:center;padding:4px;min-width:0;height:70px}
+#desk-bag .desk-foods button[aria-pressed=true],#desk-quick button[aria-pressed=true],#desk-bag .desk-foods button:hover,#desk-quick button[data-buddy]:hover{border-color:var(--ui-accent)}
+.desk-foods svg{width:100%;height:41px}.desk-foods b{position:absolute;right:1px;bottom:1px;font:12px Consolas;background:var(--ui-shell);color:var(--ui-shell-ink);padding:2px;border-radius:4px}
+body[data-screen=feed] #panel .snack-card{grid-area:2/2;min-height:86px;background:var(--ui-panel);border-radius:12px;justify-content:center;text-align:center;padding:8px}
+body[data-screen=feed] #panel .snack-card :is(.eyebrow,.food-art){display:none}
+body[data-screen=feed] #panel .snack-card h3{font:600 17px 'Segoe UI'}
+body[data-screen=feed] #panel .snack-card p{font:14px 'Segoe UI'}
+body[data-screen=feed] #panel .pager{display:none}
+body[data-screen=feed] #panel #feed-snack{grid-area:3/2;min-height:44px;height:auto;margin:0;border-radius:10px;font:600 15px 'Segoe UI';overflow-wrap:anywhere}
+.device #desk-quick{grid-area:4/1/5/3;display:flex;align-items:center;gap:10px;padding:9px 14px;flex-wrap:wrap}
+#desk-quick button[data-buddy]{width:50px;height:50px}
+#desk-quick svg{width:40px;height:40px}
+#desk-quick button:last-child{margin-left:auto}
+
+#desk-account{font-weight:600;overflow:hidden;text-overflow:ellipsis;max-width:15vw;white-space:nowrap}
+.device .device-header #pet-subtitle{display:none}
+.device .device-header #customize{max-width:18vw;overflow:hidden;white-space:nowrap}
+#desk-hills{position:absolute;inset:0;pointer-events:none}
+.has-habitat #desk-hills,#habitat:has(#desk-hills) :is(.ground,.flower,.cloud){display:none}
+#habitat:not(.has-habitat) #pet{z-index:2;bottom:16%}
+#habitat:not(.has-habitat) #pet:after{display:none}
+#habitat .speech{z-index:3}
+[data-palette=dream] #desk-menu,[data-palette=mono] #desk-menu,[data-palette=dream] .device-bottom #cloud-badge,[data-palette=mono] .device-bottom #cloud-badge{color:var(--ui-ink)}
+#desk-info progress{border:none;border-radius:4px;overflow:hidden;height:9px;background:var(--ui-soft)}
+#desk-info progress::-webkit-progress-bar{background:var(--ui-soft)}
+#desk-info progress::-webkit-progress-value{background:var(--ui-accent)}
+#desk-info progress:first-of-type::-webkit-progress-value{background:var(--ui-muted)}
+@media(max-height:825px){
+body[data-screen] main.device{grid-template-rows:62px 1fr 25px;row-gap:9px}
+#desk-logo{height:60px}
+.device-bottom #pocket-label{top:12px}
+#desk-info{gap:9px}
+#desk-info section{padding:8px 13px}
+#desk-info .desk-row{min-height:25px}
+#desk-info .desk-chip{padding:4px}
+#desk-info hr{margin:7px 0}
+#desk-info .desk-chip svg{width:34px;height:34px}
+#desk-menu :is(button,a){padding-block:11px}
+body[data-screen=feed] .device .lcd{gap:8px;grid-template-rows:clamp(184px,calc(100dvh - 441px),380px) auto}
+body[data-screen=feed] #panel .screen-heading{padding:5px 10px}
+body[data-screen=feed] #panel .screen-heading #open-dive{padding:4px}
+#desk-bag{padding:6px 10px}
+.device #desk-quick{padding:5px 12px}
+body[data-screen=feed] #panel .snack-card{min-height:68px;padding:5px}
+body[data-screen=feed] #habitat #pet{height:116px;width:116px}
+}
+}

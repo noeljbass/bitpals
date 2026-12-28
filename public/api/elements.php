@@ -1,0 +1,6 @@
+<?php
+declare(strict_types=1);
+function bb_elements(): array {static $r;return $r??=json_decode(file_get_contents(__DIR__.'/elements.json'),true,64,JSON_THROW_ON_ERROR);}
+function bb_signature(array $p): ?array {$r=bb_elements();$s=$r['species'][$p['species']??'']??null;if(!$s)return null;$stage=max(0,min(2,(int)($p['stage']??$p['evolutionSeen']??0)));$profile=$r['profiles'][$s['effect']];return ['id'=>($p['species']).':'.$stage,'name'=>$s['names'][$stage],'element'=>$s['element'],'effect'=>$s['effect'],'bonus'=>$profile['bonus'][$stage],'range'=>$profile['range'],'stage'=>$stage];}
+function bb_element_factor(array $a,array $o): int {$r=bb_elements();$left=$r['species'][$a['species']??'']['element']??null;$right=$r['species'][$o['species']??'']['element']??null;if(!$left||!$right)return 100;if($r['strongAgainst'][$left]===$right)return $r['advantage'];if($r['strongAgainst'][$right]===$left)return $r['resistance'];return 100;}
+function bb_signature_usable(?array $s,array $a,array $o): bool {if(!$s||($a['specialTurns']??0)<($a['specialReadyAt']??bb_elements()['firstReady']))return false;$d=abs($a['x']-$o['x'])+abs($a['y']-$o['y']);return $d<=$s['range']&&($s['effect']==='arc'||$d===1||bb_clear($a,$o));}
