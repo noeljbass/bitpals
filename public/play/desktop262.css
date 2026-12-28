@@ -99,3 +99,29 @@ body[data-screen=feed] #panel .snack-card{min-height:68px;padding:5px}
 body[data-screen=feed] #habitat #pet{height:116px;width:116px}
 }
 }
+
+/* Keep drill browsing and starting a drill in separate touch zones. */
+#panel .drill-card.drill265{position:relative;display:grid;grid-template-columns:100%;grid-template-rows:minmax(52px,1fr) auto auto auto;justify-items:center;align-items:center;flex:1 1 auto;min-height:0;gap:clamp(3px,1vh,12px);padding:clamp(7px,2vh,22px) 8px;container-type:size}
+#panel .drill265 .pager{grid-area:1/1;align-self:stretch;display:flex;align-items:center;justify-content:space-between;margin:0;width:100%;padding:0 clamp(0px,2vw,18px);height:auto;z-index:1}
+#panel .drill265 .pager span{display:none}
+#panel .drill265 .pager button{width:clamp(48px,16cqw,70px);height:clamp(50px,17cqw,72px);font:700 32px/1 system-ui;display:grid;place-items:center;padding:0;border-radius:12px;touch-action:manipulation}
+#panel .drill265 .practice-avatar{grid-area:1/1;margin:0;width:min(43cqw,49cqh,200px);height:auto;aspect-ratio:1}
+#panel .drill265 .practice-avatar svg{width:100%;height:100%}
+#panel .drill265 h3{margin:0;font-size:clamp(17px,6cqw,28px)}
+#panel .drill265 .reward-label{max-width:100%;line-height:1.25;font-size:clamp(12px,4cqw,16px);padding:5px 8px;white-space:normal}
+#panel .drill265 .steps265{display:flex;gap:6px;padding:4px}
+.steps265 i{width:7px;height:7px;background:currentColor;opacity:.32;border-radius:6px}
+.steps265 .here{width:20px;opacity:1}
+#panel .drill265+.split-actions{margin-top:clamp(10px,2vh,18px);gap:10px;flex-shrink:0}
+#panel .drill265+.split-actions button{min-height:48px;line-height:1.25;padding:7px 4px}
+@media(max-height:600px){#panel .drill265 .steps265{display:none}#panel .drill-card.drill265{gap:3px;padding:5px}}
+
+#panel .drill-card.drill265{grid-template-rows:auto minmax(50px,1fr) auto auto}
+#panel .drill265 h3{grid-area:1/1}
+#panel .drill265 :is(.pager,.practice-avatar){grid-area:2/1}
+#panel .drill265 .reward-label strong{display:block;margin-top:4px}
+@media(max-height:600px){#panel .drill265 .reward-label strong{display:inline;margin-left:6px}}
+#panel .drill265 .pager{position:static}
+#panel .drill265 .pager>span{display:flex;position:absolute;top:4px;right:5px;font-size:0;letter-spacing:0}
+#panel .drill265 .pager .wiki-context-help{width:34px;height:34px;margin:0;border-radius:50%}
+#panel .drill265 h3{max-width:calc(100% - 72px);align-self:center}

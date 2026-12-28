@@ -51,7 +51,7 @@ try{
 <button class="pet" aria-label="Pet <?=htmlspecialchars($title)?>"></button><div class="snack"></div></div>
 <output aria-live="polite">Feed <?=htmlspecialchars($title)?> a snack!</output><p class="tip">Snacks give +5 energy up to 100 and refill every 30s. Tap to pet!</p>
 <div class="tray"><button><b>×3</b>Crunch Byte</button><button><b>×3</b>Jelly Bit</button><button><b>×3</b>Sunny Nibble</button></div>
-<footer><a id="adopt" style="text-decoration:none;color:inherit" href="/account/?mode=signup&amp;ref=<?=rawurlencode($ref)?>">Get your own BitPal <span>➜</span></a><small>Free to play · No download needed</small></footer>
+<footer><a id="adopt" style="text-decoration:none;color:inherit" href="/account/?mode=signup&amp;ref=<?=rawurlencode($ref)?>">Get your own BitPal <span>➜</span></a><small>Referral bonus · Start with 3 Rainbow Cotton Candy</small></footer>
 </article></main>
 <script src="/play/hourly89.js?v=195"></script><script src="/play/skins.js?v=238"></script><script src="/play/content.js?v=240"></script><script src="/play/families132.js?v=244"></script><script src="/assets/sprites.js?v=244"></script><script src="/play/wearables.js?v=230"></script><script>
 document.addEventListener('DOMContentLoaded',()=>{

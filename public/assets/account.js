@@ -1,7 +1,7 @@
 'use strict';
 let csrf='',user=null,savePack=null,busy=false;
 const box=document.querySelector('#account-content'),message=document.querySelector('#account-message'),params=new URLSearchParams(location.search);
-let referralCode='';try{const candidate=params.get('ref');if(candidate&&/^[a-f0-9]{24}$/.test(candidate))localStorage.setItem('bitpals-referral115',JSON.stringify({code:candidate,expiresAt:Date.now()+7*86400000}));const saved=JSON.parse(localStorage.getItem('bitpals-referral115')||'null');if(saved?.expiresAt>Date.now()&&/^[a-f0-9]{24}$/.test(saved.code))referralCode=saved.code;}catch{}
+let referralCode='';try{const candidate=params.get('ref');if(candidate&&/^[a-f0-9]{24}$/.test(candidate)){referralCode=candidate;localStorage.setItem('bitpals-referral115',JSON.stringify({code:candidate,expiresAt:Date.now()+7*86400000}));}const saved=JSON.parse(localStorage.getItem('bitpals-referral115')||'null');if(saved?.expiresAt>Date.now()&&/^[a-f0-9]{24}$/.test(saved.code))referralCode=saved.code;}catch{}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function notice(text,error=false){message.textContent=text;message.className='message'+(error?' error':'');}
 async function api(action,data,retried=false){
