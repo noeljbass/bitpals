@@ -65,10 +65,19 @@ function bb264_scan(int $ordinal,int $base):int {
     $pct=match(true){$ordinal<=100=>100,$ordinal<=250=>75,$ordinal<=500=>50,$ordinal<=1000=>25,default=>10};
     return intdiv($base*$pct+50,100);
 }
+// Same daily sequence as the offline reveal. A player cannot reroll by changing files.
+function bb266_award(string $uid,int $day,int $n):int {
+    return bb264_scan($n,10+bb50f_hash("bytes:$uid:$day:$n")%41);
+}
 function bb264_scans(string $uid,array $ordinals):void {
     if(!$ordinals)return;
     $sum=0;
-    foreach($ordinals as $n)$sum+=bb264_scan($n,random_int(10,50));
+    $spares=[];
+    foreach($ordinals as [$day,$n,$chip]){
+        $sum+=bb266_award($uid,$day,$n);
+        if($chip!==null)$spares[]=$chip;
+    }
+    if($spares)bb267_move($uid,[],$spares,$spares);
     bb247_post($uid,'scan',$sum,count($ordinals));
 }
 function bb264_cost(string $sku):int {
@@ -163,4 +172,39 @@ function bb264_prices():array {
     $prices=['premium_once'=>1000000];
     foreach(bb202_packs() as $sku=>$pack)if($price=bb264_cost($sku))$prices[$sku]=$price;
     return $prices;
+}
+
+
+// Only spare copies are transferable. All mutations hold the owner's save-row lock.
+function bb267_spares(string $uid):array {
+    $db=bb_db();
+    $lock=$db->inTransaction()&&$db->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?' FOR UPDATE':'';
+    $q=$db->prepare('SELECT value FROM bb9_meta WHERE name=?'.$lock);
+    $q->execute(['spares267:'.$uid]);
+    return json_decode($q->fetchColumn()?:'{}',true,8,JSON_THROW_ON_ERROR);
+}
+function bb267_require(array $copies,array $give):void {
+    foreach($give as $id)if(empty($copies[$id]))throw new DomainException('You keep your first chip. This offer needs a spare copy.');
+}
+function bb267_move(string $uid,array $give,array $receive,array $owned):void {
+    if(!$give&&!$receive)return;
+    if(!bb_db()->inTransaction())throw new LogicException('A transaction is required.');
+    $copies=bb267_spares($uid);
+    bb267_require($copies,$give);
+    foreach($give as $id)if(--$copies[$id]===0)unset($copies[$id]);
+    foreach($receive as $id)if(in_array($id,$owned,true))$copies[$id]=($copies[$id]??0)+1;
+    bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute(['spares267:'.$uid,json_encode($copies,JSON_THROW_ON_ERROR)]);
+}
+function bb267_scan(array &$after,array $before,string $uid):?string {
+    $core=['pulse','shield','dash','spark','comet'];
+    if(array_diff($core,$before['chips']))return null;
+    $seed=$uid.':'.$after['scanDay'].':'.count($after['scans']);
+    if((bb50f_hash('spare:'.$seed)>>8)%100!==0)return null;
+    foreach($after['food'] as $i=>$count){
+        if($count===($before['food'][$i]??0)+1){
+            $after['food'][$i]--;
+            return $core[(bb50f_hash('copy:'.$seed)>>8)%5];
+        }
+    }
+    return null;
 }
