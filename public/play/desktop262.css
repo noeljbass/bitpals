@@ -125,3 +125,11 @@ body[data-screen=feed] #habitat #pet{height:116px;width:116px}
 #panel .drill265 .pager>span{display:flex;position:absolute;top:4px;right:5px;font-size:0;letter-spacing:0}
 #panel .drill265 .pager .wiki-context-help{width:34px;height:34px;margin:0;border-radius:50%}
 #panel .drill265 h3{max-width:calc(100% - 72px);align-self:center}
+
+@media(min-width:1080px) and (min-height:660px) and (pointer:fine){
+ body[data-collection-mode=chips][data-screen=collection] .device .lcd{max-height:calc(100dvh - 112px)}
+ /* Keep the action row in flow. Size the 6×3 board from the leftover space. */
+ #panel #chip-range{flex:1 1 0;container-type:size;min-height:0;align-self:stretch;justify-content:center}
+ #panel #chip-range .chip-demo-board{align-self:center;width:min(100%,max(0px,calc(200cqh - 178px)));aspect-ratio:2/1}
+ #panel #chip-actions{flex:none}
+}
