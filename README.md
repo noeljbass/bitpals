@@ -4,7 +4,7 @@
 
 BitPals is a pixel pet game for browsers and installed web apps. Discover companions in barcodes or files, train them offline, then reconnect for trading, the Marketplace and competitions.
 
-**Source release 273.** This repository includes the BitPals PWA, game rules, PHP backend, site pages, database schemas, admin dashboard, merchant integration code and maintenance scripts. The [license](LICENSE) covers first-party code. Original artwork and branding are reserved. See [NOTICE.md](NOTICE.md) before redistributing assets.
+**Source release 274.** This repository includes the BitPals PWA, game rules, PHP backend, site pages, database schemas, admin dashboard, merchant integration code and maintenance scripts. The [license](LICENSE) covers first-party code. Original artwork and branding are reserved. See [NOTICE.md](NOTICE.md) before redistributing assets.
 
 ## Run locally
 

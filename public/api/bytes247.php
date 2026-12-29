@@ -53,7 +53,7 @@ function bb247_post(string $uid,string $kind,int $amount,int $count,array $detai
     [$balance,$version]=bb247_totals($q->fetchColumn());
     if($amount<0&&$balance< -$amount)throw new DomainException('Not enough Bytes.');
     if($amount>PHP_INT_MAX-$balance)throw new OverflowException();
-    if(in_array($kind,['scan','cup','legendary','admin-grant','upgrade'],true))bb264_meter($kind,abs($amount),$count);
+    if(in_array($kind,['scan','cup','legendary','treasure','admin-grant','upgrade'],true))bb264_meter($kind,abs($amount),$count);
     $version++;
     $db->prepare('UPDATE bb9_meta SET value=? WHERE name=?')->execute([json_encode([$balance+$amount,$version]),$key]);
     $db->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute([$key.':'.($version%BB247_HISTORY),json_encode([$version,$kind,$amount,$count,bb_now(),...$details])]);

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 // One campaign at a time. No client save, sync receipt or public cache contains a prize.
-function huntCheck(bool $ok,string $why='Use an unlocked CashuB sat token with the exact prize amount.'):void {
+function huntCheck(bool $ok,string $why='Invalid treasure request.'):void {
     if(!$ok)throw new DomainException($why);
 }
 function huntKey(string $purpose):string {
@@ -9,56 +9,46 @@ function huntKey(string $purpose):string {
     if(!is_string($secret)||strlen($secret)<16)throw new RuntimeException('Missing key');
     return hash_hmac('sha256','bitpals/treasure/v1/'.$purpose,$secret,true);
 }
-// Bounded CBOR subset for NUT-00 v4. Distinguish byte strings, text, lists and maps.
-final class HuntReader {
-    private int $pos=0;
-    public function __construct(private string $raw){}
-    private function take(int $n):string {
-        huntCheck($n>=0&&$n<=strlen($this->raw)-$this->pos);
-        $this->pos+=$n;
-        return substr($this->raw,$this->pos-$n,$n);
-    }
-    public function value(int $depth=0){
-        huntCheck($depth<10);
-        $b=ord($this->take(1));$type=$b>>5;$n=$b&31;
-        huntCheck($n<=26);
-        if($n>=24)$n=unpack([24=>'C',25=>'n',26=>'N'][$n],$this->take(1<<($n-24)))[1];
-        if(!$type)return $n;
-        if($type===2)return (object)['bytes'=>$this->take($n)];
-        if($type===3){$s=$this->take($n);huntCheck(preg_match('//u',$s)===1);return $s;}
-        huntCheck(($type===4||$type===5)&&$n<=256);
-        $a=[];
-        while($n--){
-            $k=$type===4?count($a):$this->value($depth+1);
-            huntCheck($type===4||(is_string($k)&&preg_match('/^[a-zA-Z]+$/D',$k)&&!isset($a[$k])));
-            $a[$k]=$this->value($depth+1);
-        }
-        return $type===4?$a:(object)$a;
-    }
-    public function done():bool{return strlen($this->raw)===$this->pos;}
+// A receipt lives beyond the rolling wallet history. Epoch changes never reset it.
+function huntReceiptKey(string $uid,string $id):string {
+    return 'win274:'.$uid.':'.substr(hash('sha256',$id),0,24);
 }
-function huntFund(string $id,string $token,int $amount):array {
-    huntCheck(function_exists('sodium_crypto_secretbox'),'Encryption unavailable. Funding disabled.');
-    $token=preg_replace('/^cashu:/','',trim($token));
-    huntCheck(strlen($token)<=32768&&preg_match('/^cashuB([A-Za-z0-9_-]+)={0,2}$/D',$token,$m)===1);
-    $raw=base64_decode(strtr($m[1],'-_','+/'),true);
-    huntCheck(is_string($raw)&&rtrim(strtr(base64_encode($raw),'+/','-_'),'=')===$m[1]);
-    $r=new HuntReader($raw);$v=$r->value();
-    huntCheck($r->done()&&($v->u??null)==='sat'&&is_string($v->m??null)&&filter_var($v->m,FILTER_VALIDATE_URL)&&str_starts_with($v->m,'https://')&&!str_contains($v->m,'@')&&is_array($v->t??null));
-    $total=0;$tags=[];
-    foreach($v->t as $g){
-        huntCheck(is_string($g->i->bytes??null)&&in_array(strlen($g->i->bytes),[8,33],true)&&is_array($g->p??null)&&count($g->p)>0);
-        foreach($g->p as $p){
-            $s=$p->s??null;$c=$p->c->bytes??null;
-            huntCheck(is_string($s)&&trim($s)!==''&&!str_starts_with(ltrim($s),'[')&&!isset($p->w)&&!isset($p->si)&&is_string($c)&&strlen($c)===33&&in_array(ord($c[0]),[2,3],true)&&is_int($p->a??null)&&$p->a>0);
-            $tag=hash_hmac('sha256',$s,huntKey('proof'));
-            huntCheck(!isset($tags[$tag]));$tags[$tag]=true;$total+=$p->a;
-        }
-    }
-    huntCheck($total===$amount);
-    $nonce=random_bytes(24);
-    return ['box'=>base64_encode($nonce.sodium_crypto_secretbox($token,$nonce,huntKey($id))),'tags'=>array_keys($tags)];
+function huntReceipts(string $uid):array {
+    $q=bb_db()->prepare('SELECT value FROM bb9_meta WHERE name LIKE ?');
+    $q->execute(['win274:'.$uid.':%']);
+    return array_fill_keys($q->fetchAll(PDO::FETCH_COLUMN),true);
 }
+function huntCredit(array $h,string $uid):void {
+    $db=bb_db();
+    $db->beginTransaction();
+    try{
+        bb_save_row($uid,true);
+        huntCheck(!bb41_deleted($uid),'Account unavailable.');
+        $key=huntReceiptKey($uid,$h['id']);
+        $read=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');
+        $read->execute([$key]);
+        $prior=$read->fetchColumn();
+        if($prior===false){
+            $db->prepare('INSERT INTO bb9_meta(name,value) VALUES (?,?)')->execute([$key,$h['id']]);
+            bb247_post($uid,'treasure',$h['amount'],1);
+        }else huntCheck($prior===$h['id'],'Reward unavailable.');
+        $db->commit();
+    }catch(Throwable $e){
+        if($db->inTransaction())$db->rollBack();
+        throw $e;
+    }
+}
+function huntHistory(array $rows):array {
+    $counts=bb_db()->query("SELECT value,COUNT(*) FROM bb9_meta WHERE name LIKE 'win274:%' GROUP BY value")->fetchAll(PDO::FETCH_KEY_PAIR);
+    $out=[];
+    foreach(array_reverse($rows) as $h){
+        unset($h['box'],$h['tags']);
+        $h['solvers']=(int)($counts[$h['id']]??0);
+        $out[]=$h;
+    }
+    return $out;
+}
+
 // Only validated server actions can advance a route. No client-supplied step numbers.
 function huntChoices():array {
     $families=[];
@@ -131,6 +121,8 @@ function huntOptions():array {
     return ['choices'=>huntChoices(),'badges'=>array_diff_key(array_column($r['achievements'],'name','id'),array_flip(['teamPlayer','cleanPasser','ballHawk'])),'chips'=>array_column($r['chips'],'name','id')];
 }
 function huntCreate(array $b):array {
+    huntCheck(($b['currency']??null)==='bytes'&&!isset($b['token']),'Reload the Byte hunt editor.');
+    $b['clue']='';
     $opt=huntOptions();
     foreach(['title'=>60,'clue'=>240] as $k=>$n)huntCheck(is_string($b[$k]??null)&&strlen($b[$k])<=$n&&($k==='clue'||trim($b[$k])!==''),'Check title and clue length.');
     foreach(['amount'=>[1,1000000],'taps'=>[1,60],'forms'=>[0,200],'level'=>[0,100],'tier'=>[0,4]] as $k=>[$min,$max])
@@ -141,10 +133,7 @@ function huntCreate(array $b):array {
     $h=array_intersect_key($b,array_flip(['title','clue','amount','practice','badge','taps','forms','level','tier','chips']));
     $h['steps']=huntSteps($b['steps']??null);
     $h+=['id'=>bin2hex(random_bytes(16)),'status'=>'paused','created'=>bb_now(),'epoch'=>0];
-    if(!$h['practice']){
-        huntCheck(($b['verified']??false)===true&&is_string($b['token']??null),'Verify your prize in your wallet first.');
-        $h+=huntFund($h['id'],$b['token'],$h['amount']);
-    }else huntCheck(empty($b['token']),'Remove the token for a rehearsal.');
+    $h['currency']='bytes';
     return $h;
 }
 function huntEligible(array $h,array $s):bool {
@@ -186,7 +175,6 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
             huntCheck(($b['id']??null)===$id,'Refresh the dashboard first.');
             if($cmd==='create'){
                 huntCheck($new!==null&&!in_array($h['status']??'',['paused','active']),'Close the previous hunt first.');
-                foreach($rows as $prior)huntCheck(!array_intersect($prior['tags']??[],$new['tags']??[]),'A proof was already used. Supply a fresh token.');
                 $rows[$new['id']]=$new;
             }else{
                 $state=$h['status']??'';
@@ -195,17 +183,14 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
                     huntCheck(!empty($h['steps']),'Create a hunt with a private route first.');
                     $rows[$id]['started']=bb_now();
                 }
-                if($cmd==='active'&&!$h['practice']){
-                    $sealed=base64_decode($h['box'],true);
-                    huntCheck(sodium_crypto_secretbox_open(substr($sealed,24),substr($sealed,0,24),huntKey($id))!==false,'Cannot open the sealed prize. Activation blocked.');
-                }
+                if($cmd==='active')huntCheck(($h['currency']??null)==='bytes','Only Byte hunts can open.');
                 $rows[$id]['status']=$cmd;$rows[$id]['epoch']++;
                 if($cmd==='retired')unset($rows[$id]['box']);
             }
         }
-        return huntOptions()+['history'=>array_map(fn($x)=>array_diff_key($x,['box'=>1,'tags'=>1]),array_reverse(array_values($rows)))];
+        return huntOptions()+['history'=>huntHistory($rows)];
     }
-    $public=array_flip(['id','title','clue','amount','practice']);
+    $public=array_flip(['id','title','amount','practice','currency']);
     if($op==='reveal'){
         $win=$rows[(string)($b['id']??'')]??[];
         huntCheck(($win['winner']??null)===$uid&&isset($win['box']),'Prize unavailable.');
@@ -214,11 +199,14 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
         if($token===false)throw new RuntimeException();
         return ['token'=>$token];
     }
-    $live=$h&&!empty($h['steps'])&&$h['status']==='active'&&(!$h['practice']||$admin);
-    if($op==='view'){
+    $live=$h&&($h['currency']??null)==='bytes'&&!empty($h['steps'])&&$h['status']==='active'&&(!$h['practice']||$admin);
+    if($op==='view'||$op==='discover'){
         $wins=[];
-        foreach(array_reverse($rows) as $x)if(($x['winner']??null)===$uid&&!$x['practice'])$wins[]=array_intersect_key($x,$public);
-        return ['live'=>$live?array_intersect_key($h,$public):null,'wins'=>$wins];
+        $claims=$op==='discover'?huntReceipts($uid):[];
+        foreach(array_reverse($rows) as $x){
+            if(!$x['practice']&&(($x['winner']??null)===$uid||isset($claims[$x['id']])))$wins[]=array_intersect_key($x,$public);
+        }
+        return ['live'=>$op==='discover'&&$live&&!isset($claims[$id])?['id'=>$id]:null,'wins'=>$wins];
     }
     huntCheck($op==='tap'&&$live&&($b['id']??null)===$id,'This hunt is closed. Reopen Medals.');
     $badge=$b['badge']??null;
@@ -237,6 +225,10 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
     if($ready&&$same&&empty($prev['qualified']))$n=1;
     $_SESSION['treasure241']=['key'=>$key,'at'=>$now,'chain'=>$chain,'n'=>$n,'qualified'=>$ready];
     if($ready&&$n===$h['taps']&&$badge===$h['badge']){
+        if(!$h['practice']){
+            huntCredit($h,$uid);
+            return ['won'=>array_intersect_key($h,$public),'wallet'=>bb247_summary($uid)];
+        }
         $rows[$id]['winner']=$uid;$rows[$id]['wonAt']=$now;$rows[$id]['status']='won';
         return ['won'=>array_intersect_key($h,$public)];
     }
@@ -244,10 +236,11 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
 }
 function bb241_dispatch(string $action,string $method,array $u):void {
     $op=substr($action,9);$uid=$u['id'];$admin=bb155_admin($u);
-    if(!in_array($op,['admin','view','tap','reveal'],true)||($op==='admin'&&!$admin))bb_error('Access denied.',403);
-    $b=$op==='view'?[]:bb_body(40000);
-    if($op==='view')bb_rate('hunt-view',$uid,120,60);
-    if($op!=='view')bb_rate('hunt-'.$op,$uid,$op==='tap'?180:20,60);
+    if(!in_array($op,['admin','view','discover','tap','reveal'],true)||($op==='admin'&&!$admin))bb_error('Access denied.',403);
+    $view=in_array($op,['view','discover'],true);
+    $b=$view?[]:bb_body(40000);
+    if($view)bb_rate('hunt-view',$uid,120,60);
+    if(!$view)bb_rate('hunt-'.$op,$uid,$op==='tap'?180:20,60);
     $new=$op==='admin'&&($b['cmd']??'')==='create'?huntCreate($b):null;
     $result=huntStore(fn(&$rows)=>huntRun($rows,$op,$b,$uid,$admin,$new));
     bb_json(['ok'=>true]+$result);

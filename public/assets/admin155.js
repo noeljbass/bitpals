@@ -8,7 +8,7 @@ function economy264(data){
  const leaders=sum(balances.slice(n-Math.ceil(n/10)));
  const stats={},days=[];
  for(let i=0;i<30;i++){
-  const m=data.days[i]||{},value=k=>BigInt(m[k]?.[0]||0),issued=value('scan')+value('cup')+value('legendary')+value('admin-grant');
+  const m=data.days[i]||{},value=k=>BigInt(m[k]?.[0]||0),issued=value('scan')+value('cup')+value('legendary')+value('treasure')+value('admin-grant');
   for(const [key,[amount,count]] of Object.entries(m)){
    const e=stats[key]??={amount:0n,count:0};e.amount+=BigInt(amount);e.count+=count;
   }
@@ -19,7 +19,7 @@ function economy264(data){
  const today=data.days[0]||{},get=k=>BigInt(today[k]?.[0]||0);
  return '<details data-admin-detail="economy264"><summary>Byte economy</summary><p>Balances follow the player filter for the owner. Activity covers all accounts, including grants, since tracking began. Days use UTC.</p><div class="admin-grid">'+
  card('Circulation',money(total),fmt(n)+' accounts')+card('Median balance',money(median),'Whole Bytes')+card('Top 10% share',total?Number(leaders*1000n/total)/10+'%':'—','Largest '+Math.ceil(n/10)+' wallets')+
- card('Issued today',money(get('scan')+get('cup')+get('legendary')+get('admin-grant')),'Scans, wins and gifts')+
+ card('Issued today',money(get('scan')+get('cup')+get('legendary')+get('treasure')+get('admin-grant')),'Scans, wins, treasure and gifts')+
  card('Market volume · 30 days',money(stats.volume?.amount||0n),fmt(stats.volume?.count||0)+' sales')+
  card('Fees removed · 30 days',money(stats.fees?.amount||0n),'Marketplace')+
  card('Upgrades · 30 days',money(stats.upgrade?.amount||0n),fmt(stats.upgrade?.count||0)+' unlocks')+

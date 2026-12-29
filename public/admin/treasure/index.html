@@ -7,9 +7,9 @@
 <h2 id="current"></h2><p id="rules"></p><div id="actions"></div></section>
 <form autocomplete="off">
 <h2>New hunt</h2>
-<label>Player title<input name="title" required maxlength="60" value="Hidden treasure"></label>
-<label>Optional public clue<textarea name="clue" maxlength="240"></textarea></label>
-<label>Prize in sats<input name="amount" type="number" min="1" max="1000000" required></label>
+<label>Title shown after solving<input name="title" required maxlength="60" value="Hidden treasure"></label>
+<label>Reward per solver in Bytes<input name="amount" type="number" min="1" max="1000000" value="400000" required></label>
+<p>400,000 Bytes = 400 KB. One payout per account. Hunts stay secret and open until you pause or retire them. Retire and create a new route for a fresh prize.</p>
 <h3>Private route</h3>
 <p>Add 1–12 steps. Each synced action can complete one step. Other actions are ignored. Equipping requires adding the chip to a slot.</p>
 <div id="steps"></div><button type="button" id="add">+ Add step</button>
@@ -24,10 +24,6 @@
 <label>Other chip<select name="second"></select></label></div>
 <p>After syncing, start a fresh tap sequence. Players can start 12 sequences per minute. Pausing and reactivating resets all progress. Chip order doesn’t matter. A different medal or a gap over ten seconds resets the sequence.</p>
 <label><input name="practice" type="checkbox" checked> Private rehearsal · admin only, no payout</label>
-<fieldset hidden disabled><legend>Live prize</legend>
-<p>Use a fresh, unlocked CashuB token from a mint you trust. Only format and face value are checked. Keep a secure backup and never spend or share it while reserved. Anyone with the token can redeem it.</p>
-<label>CashuB token<input type="password" autocomplete="off" name="token" maxlength="32768" required></label>
-<label><input type="checkbox" name="verified" required> I checked the prize in my wallet and reserved it for this hunt.</label></fieldset>
 <button>Create paused hunt</button></form>
 <section><h2>History</h2><div id="past"></div></section>
-</main><script src="hunt.js?v=270"></script></body></html>
+</main><script src="hunt.js?v=274"></script></body></html>

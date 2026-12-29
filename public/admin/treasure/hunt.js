@@ -34,12 +34,6 @@ function addStep(){
 }
 el('#add').onclick=addStep;
 
-function mode(){
- const test=fields.practice.checked;
- el('fieldset').hidden=el('fieldset').disabled=test;
- fields.token.value='';fields.verified.checked=false;
-}
-fields.practice.onchange=mode;
 function render(data){
  current=data.history[0];
  const open=current&&['active','paused'].includes(current.status);
@@ -54,7 +48,7 @@ function render(data){
 
 
  }
- const summary=h=>(h.practice?'Rehearsal':'Live prize')+' · '+h.title+' · '+h.amount+' sats · '+h.status;
+ const summary=h=>(h.practice?'Rehearsal':'Live prize')+' · '+h.title+' · '+h.amount.toLocaleString()+(h.currency==='bytes'?' Bytes':' sats')+' · '+h.status+(h.currency==='bytes'&&!h.practice?' · '+h.solvers+' solvers · '+(h.solvers*h.amount).toLocaleString()+' Bytes paid':'');
  el('#current').textContent=current?summary(current):'No hunts yet';
  el('#rules').textContent=current?[current.clue,...(current.steps||[]).map(({kind,value},i)=>(i+1)+'. '+choices[kind][0]+' / '+choices[kind][1][value]),'Finish',data.badges[current.badge]+' × '+current.taps,'Tier ≥ '+current.tier,'Forms ≥ '+current.forms,'Level '+(current.level||'any'),...current.chips.map(k=>data.chips[k])].filter(Boolean).join(' · '):'';
  el('#actions').replaceChildren();
@@ -64,8 +58,8 @@ function render(data){
    btn.textContent={active:'Activate',paused:'Pause',retired:'Retire'}[cmd];
    btn.onclick=()=>{
     if(cmd==='paused'&&!confirm('Pause this hunt? Reopening starts every player at step one.'))return;
-    if(cmd==='retired'&&!confirm('Permanently close this hunt? If funded, reclaim the unawarded prize using your backup after closure.'))return;
-    if(cmd==='active'&&!current.practice&&!confirm('Open for everyone? The first matching player receives the token.'))return;
+    if(cmd==='retired'&&!confirm('Retire this hunt? Players keep their rewards.'))return;
+    if(cmd==='active'&&!current.practice&&!confirm('Start this hidden hunt? Each account can earn the Byte reward once.'))return;
     send({cmd});
    };
    el('#actions').append(btn);
@@ -83,7 +77,7 @@ async function send(body={}){
   const r=await fetch('/api/?action=treasure-admin',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','X-BB-Client':'163','X-CSRF-Token':s.csrf},body:JSON.stringify({...body,id:current?.id||'',epoch:current?.epoch})});
   const data=await r.json();
   if(!data.ok)throw Error(data.error||'Access denied.');
-  if(body.cmd==='create'){f.reset();mode();el('#steps').replaceChildren();addStep()}
+  if(body.cmd==='create'){f.reset();el('#steps').replaceChildren();addStep()}
   render(data);statusLine.textContent='';if(body.cmd)window.scrollTo(0,0);
  }catch(e){statusLine.textContent=e.message+' Refresh to verify the current state.'}
  finally{busy=false}
@@ -94,10 +88,10 @@ f.onsubmit=e=>{
  const b=Object.fromEntries(new FormData(f));
  for(const k of ['amount','taps','tier','forms','level'])b[k]=Number(b[k]);
  b.steps=Array.from(el('#steps').children,row=>({kind:row.firstElementChild.value,value:row.children[1].value}));
- b.chips=[b.first,b.second].filter(Boolean);b.practice=fields.practice.checked;b.verified=fields.verified.checked;
- fields.token.value='';fields.verified.checked=false;
+ b.chips=[b.first,b.second].filter(Boolean);b.practice=fields.practice.checked;b.currency='bytes';
+
  send({...b,cmd:'create'});
 };
-window.addEventListener('pagehide',()=>{fields.token.value='';el('main').hidden=true});
+window.addEventListener('pagehide',()=>{el('main').hidden=true});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 send();

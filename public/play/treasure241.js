@@ -9,13 +9,13 @@ const Treasure241=(()=>{
   document.querySelector('#hunt-prize')?.close();
   const d=node('dialog','');d.id='hunt-prize';
   const close=node('button','Close');close.onclick=()=>d.close();
-  d.append(node('div','₿'),node('h2',win?(win.practice?'Rehearsal solved!':'You found the treasure!'):'Treasure'));
+  d.append(node('div',win?.currency==='bytes'||data.wins[0]?.currency==='bytes'?'B':'₿'),node('h2',win?(win.practice?'Rehearsal solved!':'You found the treasure!'):'Treasure'));
   if(win?.practice)d.append(node('p','Practice complete. No prize was issued.'));
-  if(data.live){
-   const h=data.live;
-   d.append(node('strong',h.title),node('p',(h.practice?'Practice · ':'')+h.amount.toLocaleString()+' sats · First solver wins'),node('p',h.clue||'Follow the clues.'),node('small','Play online with your progress synced.'));
-  }
   for(const h of data.wins){
+   if(h.currency==='bytes'){
+    d.append(node('strong',h.title),node('p','+'+ByteWallet.format(h.amount)+' · '+h.amount.toLocaleString()+' Bytes credited to your wallet.'));
+    continue;
+   }
    const reveal=node('button','Reveal '+h.amount.toLocaleString()+' sats');
    d.append(node('p',h.title),reveal);
    reveal.onclick=async()=>{
@@ -39,7 +39,7 @@ const Treasure241=(()=>{
  }
  function paint(root,data){
   current=data;root.replaceChildren();
-  if(data.live||data.wins.length){
+  if(data.wins.length){
    const btn=node('button',data.wins.length?'★ My treasure':'✦ Treasure');
    btn.onclick=()=>show(data);root.append(btn);
   }
@@ -50,7 +50,7 @@ const Treasure241=(()=>{
   const id=cloud.ownerId;
   if(owner!==id){owner=id;chain='';current=null;generation++}
   try{
-   const data=await cloudAPI('treasure-view');
+   const data=await cloudAPI('treasure-discover');
    if(!root.isConnected||!same(id))return;
    paint(root,data);
    if(!data.live)return;
@@ -67,6 +67,7 @@ const Treasure241=(()=>{
       if(!same(id))return;
       chain=r.chain||'';
       if(r.won){
+       if(r.wallet)ByteWallet.reward(id,r.wallet);
        generation++;
        const next={live:null,wins:r.won.practice?data.wins:[r.won,...data.wins]};
        paint(document.querySelector('#hunt-link')||root,next);show(next,r.won);
