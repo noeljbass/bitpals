@@ -37,9 +37,31 @@ function bb233_deliveries(string $uid,int $since):array {
  }
  return array_values($out);
 }
+// Read the atomically replaced private ledger. Only emit public announcement fields.
+function bb272_treasure(int $since,int $now):array {
+ $path=bb41_private().'/treasure241/ledger.json';
+ if(!is_file($path))return [];
+ $rows=json_decode(@file_get_contents($path)?:'[]',true);
+ if(!is_array($rows))return [];
+ $out=[];
+ foreach($rows as $h){
+  if($h['practice']??true)continue;
+  $amount=number_format($h['amount']).' sats';
+  if($h['status']==='won'&&$h['wonAt']>=$since){
+   $out[]=['id'=>'treasure:'.$h['id'],'kind'=>'delivery','itemType'=>'treasure','at'=>$h['wonAt'],'title'=>'The treasure has been found!','text'=>$h['title'].' · A player solved the hunt and won '.$amount.'.'];
+  }
+  if($h['status']==='active'&&$h['created']===1798498812839){
+   $start=(new DateTimeImmutable('2026-12-29 00:00',new DateTimeZone('America/New_York')))->getTimestamp()*1000;
+   if($now>=$start&&$now<$start+86400000)
+    $out[]=['id'=>'hint:'.$h['id'],'kind'=>'delivery','itemType'=>'huntHint','at'=>$start,'title'=>'A new treasure hunt clue','text'=>'A hint for the '.$amount.' hunt is on Nostr.'];
+  }
+ }
+ return $out;
+}
+
 function bb150_items(string $uid,?int $since=null): array {
  if(!bb_db()->inTransaction())bb87_tick(bb_now());
- $db=bb_db();if($since===null){$q=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');$q->execute(['news150-start']);$since=(int)($q->fetchColumn()?:0);}$since=max($since,bb_now()-90*86400000);$out=bb233_deliveries($uid,$since);
+ $db=bb_db();if($since===null){$q=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');$q->execute(['news150-start']);$since=(int)($q->fetchColumn()?:0);}$since=max($since,bb_now()-90*86400000);$out=array_merge(bb233_deliveries($uid,$since),bb272_treasure($since,bb_now()));
  $gift=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');
  $grants=$db->prepare('SELECT name,value FROM bb9_meta WHERE name LIKE ?');
  $grants->execute(['g259:'.$uid.':%']);
