@@ -190,6 +190,19 @@ function huntStore(callable $fn):array {
 }
 function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array $new=null):array {
     $h=end($rows)?:null;$id=$h['id']??'';
+    if($op==='intro'){
+        huntCheck(($b['owner']??null)===$uid,'Account changed.');
+        if(!$h||$h['status']!=='active'||$h['practice']||($h['currency']??null)!=='bytes'||
+           $h['created']!==1798563831786||$h['amount']!==400000||isset(huntReceipts($uid)[$id]))return ['invite'=>null];
+        $key='intro277:'.$uid;
+        if(($b['seen']??null)===$id){
+            bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute([$key,$id]);
+            return ['invite'=>null];
+        }
+        $q=bb_db()->prepare('SELECT value FROM bb9_meta WHERE name=?');
+        $q->execute([$key]);
+        return ['invite'=>$q->fetchColumn()===$id?null:$id];
+    }
     if($op==='admin'){
         huntCheck($admin,'Access denied.');
         $cmd=$b['cmd']??'read';
@@ -277,7 +290,7 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
 }
 function bb241_dispatch(string $action,string $method,array $u):void {
     $op=substr($action,9);$uid=$u['id'];$admin=bb155_admin($u);
-    if(!in_array($op,['admin','view','discover','tap','reveal'],true)||($op==='admin'&&!$admin))bb_error('Access denied.',403);
+    if(!in_array($op,['admin','intro','view','discover','tap','reveal'],true)||($op==='admin'&&!$admin))bb_error('Access denied.',403);
     $view=in_array($op,['view','discover'],true);
     $b=$view?[]:bb_body(40000);
     if($view)bb_rate('hunt-view',$uid,120,60);

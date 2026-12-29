@@ -1,3 +1,14 @@
 #hunt-link button{min-height:28px;padding:3px 9px;font-size:13px}#hunt-link{font-size:12px;margin-left:auto}.achievement-card[data-medal][role=button]{touch-action:manipulation;cursor:pointer;user-select:none}
 #hunt-prize[open]{position:fixed;inset:0;margin:auto;display:grid;gap:12px;box-sizing:border-box;width:min(90vw,370px);height:auto;max-height:85dvh;overflow:auto;background:#14233b;color:#fff;border:3px solid #ffe180;box-shadow:0 0 0 4px #14111e;padding:20px;text-align:center;overflow-wrap:anywhere}
 #hunt-prize::backdrop{background:#071021de}#hunt-prize>*{margin:0;min-width:0;color:inherit;line-height:1.4}#hunt-prize button{background:#88e8d2;color:#101e32;padding:10px;height:auto}#hunt-prize textarea{background:#fff;color:#12213b;height:76px;font:14px monospace}#hunt-prize>div:first-child{margin:auto;border:5px double #fff2a6;color:#762e16;background:#ffcb42;box-shadow:0 4px #b76317;border-radius:50%;width:54px;font:bold 38px/54px monospace}@media(prefers-reduced-motion:no-preference){#hunt-prize>div:first-child{animation:huntCoin .7s ease-out}}@keyframes huntCoin{from{transform:translateY(40px) rotateY(540deg) scale(.35)}to{transform:none}}
+#hunt277{width:min(92vw,380px);max-height:92dvh;overflow:auto;box-sizing:border-box;padding:0 0 12px;border:3px solid #ffda60;border-radius:14px;--ui-bg:#11223d;--ui-line:#ffda60;--ui-ink:white;background:#11223d;color:white;text-align:center;box-shadow:0 8px 40px #0009}
+#hunt277::backdrop{background:#061127d9}
+#hunt277 h2{color:#ffdf78;font:700 21px/1.25 monospace;margin:16px 6px 8px}
+#hunt277 p{font:15px/1.4 system-ui;margin:0 10px 16px;color:white}
+#hunt277 a,#hunt277 button{display:block;box-sizing:border-box;width:90%;margin:6px auto 0;padding:12px 5px;font:700 16px/1.3 system-ui;border:0;border-radius:8px;box-shadow:none;background:#ffda60;color:#251632;text-decoration:none}
+#hunt277 #hunt-later{background:transparent;color:#b4f8f0}
+#hunt277 .prize-scene{position:relative;overflow:hidden;background:#22526e;border-bottom:3px solid #ffda60}
+#hunt277 canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+#hunt277 i{position:absolute;top:-32px;color:#9a4008;background:#ffce28;border:2px solid #873515;box-shadow:inset 0 0 0 2px #fff190;border-radius:50%;font:bold 15px/22px monospace;width:22px;height:22px;box-sizing:content-box;animation:coin277 linear infinite}
+@keyframes coin277{0%{top:-32px;transform:scaleX(1)}25%,75%{transform:scaleX(.24)}50%{transform:scaleX(1)}100%{top:110%;transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){#hunt277 i{animation:none;top:10%}#hunt277 i:nth-child(n+6){display:none}}
