@@ -213,6 +213,11 @@ function bb267_scan(array &$after,array $before,string $uid,bool $rare=false):?s
     foreach($after['food'] as $i=>$count){
         if($count===($before['food'][$i]??0)+1){
             $after['food'][$i]--;
+            // Replacing this food with a chip must not reduce later food odds.
+            if($i>=5){
+                if(isset($before['foodLuck276']))$after['foodLuck276']=$before['foodLuck276'];
+                else unset($after['foodLuck276']);
+            }
             if($rare){
                 $pool=bb268_ids();
                 $id=$pool[(bb50f_hash('rare-chip:'.$seed)>>8)%count($pool)];

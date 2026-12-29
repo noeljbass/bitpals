@@ -40,6 +40,13 @@ function bb233_deliveries(string $uid,int $since):array {
 function bb150_items(string $uid,?int $since=null): array {
  if(!bb_db()->inTransaction())bb87_tick(bb_now());
  $db=bb_db();if($since===null){$q=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');$q->execute(['news150-start']);$since=(int)($q->fetchColumn()?:0);}$since=max($since,bb_now()-90*86400000);$out=bb233_deliveries($uid,$since);
+ $found=$db->prepare("SELECT name,value FROM bb9_meta WHERE name LIKE 'found275:%' AND name>=?");
+ $found->execute(['found275:'.$since.':']);
+ foreach($found as $event){
+  if((int)$event['value']<$since)continue;
+  $out[]=['id'=>'discovery:'.substr($event['name'],9),'kind'=>'delivery','itemType'=>'huntSolved','at'=>(int)$event['value'],
+    'title'=>'Someone cracked the treasure sequence!','text'=>'A player earned the Byte bounty. What do you think the first step was?'];
+ }
  $gift=$db->prepare('SELECT value FROM bb9_meta WHERE name=?');
  $grants=$db->prepare('SELECT name,value FROM bb9_meta WHERE name LIKE ?');
  $grants->execute(['g259:'.$uid.':%']);

@@ -20,7 +20,8 @@ function huntReceipts(string $uid):array {
 }
 function huntCredit(array $h,string $uid):void {
     $db=bb_db();
-    $db->beginTransaction();
+    $own=!$db->inTransaction();
+    if($own)$db->beginTransaction();
     try{
         bb_save_row($uid,true);
         huntCheck(!bb41_deleted($uid),'Account unavailable.');
@@ -31,10 +32,15 @@ function huntCredit(array $h,string $uid):void {
         if($prior===false){
             $db->prepare('INSERT INTO bb9_meta(name,value) VALUES (?,?)')->execute([$key,$h['id']]);
             bb247_post($uid,'treasure',$h['amount'],1);
+            // Anonymous shared event. No account ID, solution, or player-specific receipt.
+            $at=bb_now();
+            $db->prepare('INSERT INTO bb9_meta(name,value) VALUES (?,?)')->execute([
+                'found275:'.$at.':'.bin2hex(random_bytes(10)),(string)$at
+            ]);
         }else huntCheck($prior===$h['id'],'Reward unavailable.');
-        $db->commit();
+        if($own)$db->commit();
     }catch(Throwable $e){
-        if($db->inTransaction())$db->rollBack();
+        if($own&&$db->inTransaction())$db->rollBack();
         throw $e;
     }
 }
@@ -75,10 +81,11 @@ function huntSteps($steps):array {
     }
     return $out;
 }
-function huntProgress(string $uid,array $h):int {
+function huntProgress(string $uid,array $h,?string &$stamp=null):int {
     $q=bb_db()->prepare('SELECT value FROM bb9_meta WHERE name=?');
     $q->execute(['route270:'.$uid]);
     $p=json_decode($q->fetchColumn()?:'[]',true);
+    $stamp=$h['id'].':'.$h['epoch'].':'.($p[3]??'');
     return ($p[0]??null)===$h['id']&&($p[1]??null)===$h['epoch']?(int)$p[2]:0;
 }
 function huntRoute(string $uid):?array {
@@ -93,14 +100,25 @@ function huntRoute(string $uid):?array {
         $q->execute([$uid]);
         if(!bb155_admin($q->fetch(PDO::FETCH_ASSOC)?:[]))return null;
     }
+    if(isset(huntReceipts($uid)[$h['id']]))return null;
+    $h['sounds']='';
     $h['cursor']=$h['initial']=huntProgress($uid,$h);
     return $h;
 }
 function huntAdvance(array &$h,string $type,array $data,array $before,array $after,int $at):void {
     $step=$h['steps'][$h['cursor']]??null;
-    if(!$step||$at<$h['started'])return;
-    $v=$step['value'];
-    $ok=match($step['kind']){
+    if($at<$h['started'])return;
+    $action=match($type){
+        'scan'=>bb_scan_total($after)>bb_scan_total($before),
+        'feed'=>array_sum($after['food'])<array_sum($before['food']),
+        'train'=>$after['training']>$before['training'],
+        'equip'=>(bool)array_diff($after['equipped'],$before['equipped']),
+        'battle'=>true,
+        default=>false
+    };
+    if(!$action)return;
+    $v=$step['value']??null;
+    $ok=match($step['kind']??null){
         'scan'=>$type==='scan'&&bb_scan_total($after)>bb_scan_total($before),
         'feed'=>$type==='feed'&&array_sum($after['food'])<array_sum($before['food']),
         'train'=>$type==='train'&&($data['drill']??null)===$v&&$after['training']>$before['training'],
@@ -109,11 +127,15 @@ function huntAdvance(array &$h,string $type,array $data,array $before,array $aft
         'catch'=>$type==='battle'&&count($after['roster'])>count($before['roster'])&&end($after['roster'])['species']===$v,
         default=>false
     };
-    if($ok)++$h['cursor'];
+    if($ok){
+        ++$h['cursor'];$h['sounds'].='+';
+    }elseif($h['cursor']>0){
+        $h['cursor']=0;$h['sounds'].='-';
+    }
 }
 function huntSaveRoute(string $uid,array $h):void {
-    if($h['cursor']===$h['initial'])return;
-    bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute(['route270:'.$uid,json_encode([$h['id'],$h['epoch'],$h['cursor']],JSON_THROW_ON_ERROR)]);
+    if($h['cursor']===$h['initial']&&empty($h['sounds']))return;
+    bb_db()->prepare('REPLACE INTO bb9_meta(name,value) VALUES (?,?)')->execute(['route270:'.$uid,json_encode([$h['id'],$h['epoch'],$h['cursor'],bin2hex(random_bytes(8))],JSON_THROW_ON_ERROR)]);
 }
 
 function huntOptions():array {
@@ -211,28 +233,47 @@ function huntRun(array &$rows,string $op,array $b,string $uid,bool $admin,?array
     huntCheck($op==='tap'&&$live&&($b['id']??null)===$id,'This hunt is closed. Reopen Medals.');
     $badge=$b['badge']??null;
     huntCheck(is_string($badge)&&isset(huntOptions()['badges'][$badge]),'Invalid medal.');
-    $now=bb_now();$key=$uid.':'.$id.':'.$h['epoch'].':'.$badge;
+    $now=bb_now();
     $prev=$_SESSION['treasure241']??[];
-    $same=($prev['key']??null)===$key&&$now-$prev['at']<=10000&&($b['chain']??null)===$prev['chain'];
+    $same=($prev['hunt']??null)===$id&&($prev['uid']??null)===$uid&&($prev['badge']??null)===$badge
+        &&$now-$prev['at']<=10000&&($b['chain']??null)===$prev['chain'];
     if(!$same)bb_rate('hunt-series',$uid,12,60);
-    $n=$same?$prev['n']+1:1;
     $chain=bin2hex(random_bytes(16));
-
-    // Perform the same reads on every tap. No intermediate eligibility signals.
-    $cursor=huntProgress($uid,$h);
-    $eligible=huntEligible($h,json_decode(bb_save_row($uid)['state_json'],true,64,JSON_THROW_ON_ERROR));
-    $ready=$cursor===count($h['steps'])&&$eligible;
-    if($ready&&$same&&empty($prev['qualified']))$n=1;
-    $_SESSION['treasure241']=['key'=>$key,'at'=>$now,'chain'=>$chain,'n'=>$n,'qualified'=>$ready];
-    if($ready&&$n===$h['taps']&&$badge===$h['badge']){
-        if(!$h['practice']){
-            huntCredit($h,$uid);
-            return ['won'=>array_intersect_key($h,$public),'wallet'=>bb247_summary($uid)];
+    $db=bb_db();$db->beginTransaction();
+    try{
+        $row=bb_save_row($uid,true);
+        if(isset(huntReceipts($uid)[$id])){
+            $db->commit();
+            return ['chain'=>$chain];
         }
-        $rows[$id]['winner']=$uid;$rows[$id]['wonAt']=$now;$rows[$id]['status']='won';
-        return ['won'=>array_intersect_key($h,$public)];
-    }
-    return ['chain'=>$chain];
+        $stamp='';
+        $cursor=huntProgress($uid,$h,$stamp);
+        $ready=$cursor===count($h['steps'])&&$badge===$h['badge']&&huntEligible($h,json_decode($row['state_json'],true,64,JSON_THROW_ON_ERROR));
+        $continued=$same&&$prev['stamp']===$stamp;
+        $n=$continued?$prev['n']+1:1;
+        $signal='';
+        if($cursor&&!$ready){
+            $db->prepare('DELETE FROM bb9_meta WHERE name=?')->execute(['route270:'.$uid]);
+            $signal='-';
+        }elseif($ready&&!$continued&&($prev['qualified']??false)&&($prev['stamp']??null)===$stamp){
+            $signal='-';
+        }
+        $result=['chain'=>$chain];
+        if($ready&&$n===$h['taps']){
+            if(!$h['practice']){
+                huntCredit($h,$uid);
+                $result['wallet']=bb247_summary($uid);
+            }else{
+                $rows[$id]['winner']=$uid;$rows[$id]['wonAt']=$now;$rows[$id]['status']='won';
+            }
+            $result['won']=array_intersect_key($h,$public);
+            $signal='+';
+        }
+        $db->commit();
+        $_SESSION['treasure241']=compact('uid','badge','chain','n','stamp')+['hunt'=>$id,'at'=>$now,'qualified'=>$ready];
+        if($signal!=='')$result['huntSound']=$signal;
+        return $result;
+    }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
 function bb241_dispatch(string $action,string $method,array $u):void {
     $op=substr($action,9);$uid=$u['id'];$admin=bb155_admin($u);

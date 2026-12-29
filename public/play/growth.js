@@ -45,7 +45,23 @@ function recordCatch(s,p){if(s.rulesVersion<36)return;syncGuide(s);const key=p.e
 
 
 function ensureFoodBonuses(s){s.foodBonuses??={health:0,attack:0,defense:0};for(const p of s.roster||[])p.foodBonuses??={health:0,attack:0,defense:0};if(expandedGrowth(s))while(s.food.length<(s.rulesVersion>=51?12:s.rulesVersion>=48?11:9))s.food.push(0);return s;}
-function scanFood(code,at=Date.now()){if(!expandedGrowth(state))return hash(code)%5;const h=hash('rare-food:'+code)>>>16,roll=h%400;let food=roll<3?6+roll:roll<7?5:state.rulesVersion>=48&&roll<9?roll+2:hash(code)%5;if(state.rulesVersion>=51){if(food===10&&Math.floor(h/400)%2===1)food=hash(code)%5;if(PocketPremium.has()&&(roll===9||roll===10))food=11;}if(state.rulesVersion>=32&&food<5&&(state.rulesVersion>=40?Hourly89.at(at).active?.kind==='rare':DailyHunt.weekday(at)==='Fri')){const h=hash('rare-food-day:'+DailyHunt.day(at)+':'+code)>>>16,extra=h%400;if(extra<3)food=6+(hash('rare-food-kind:'+DailyHunt.day(at)+':'+code)>>>16)%3;else if(state.rulesVersion>=48&&extra<5){if(state.rulesVersion<51||extra!==4||Math.floor(h/400)%2===0)food=extra+6;}else if(state.rulesVersion>=51&&PocketPremium.has()&&(extra===5||extra===6))food=11;}return food;}
+// Match bb276_draw and bb276_food in the verified replay.
+function draw276(seed){
+ let x=hash(seed);
+ for(let i=0;i<2;i++)x=Math.imul((x>>>16)^x,73244475)>>>0;
+ return ((x>>>16)^x)>>>0;
+}
+function food276(s,code,stream,seq,bonus){
+ const day=s.scanDay,count=s.foodLuck276?.[0]===day?s.foodLuck276[1]:0;
+ const seed=stream+':'+day+':'+seq,denominator=200<<Math.min(4,count);
+ if(draw276('food:'+seed)%denominator>=(bonus?2:1))return hash(code)%5;
+ const pool=[6,6,7,7,8,8,5,5,5,5,5,5,5,5,9,9,10];
+ if(s.premiumAccess)pool.push(11,11,11,11);
+ s.foodLuck276=[day,Math.min(4,count+1)];
+ return pool[draw276('treat:'+seed)%pool.length];
+}
+
+function scanFood(code,at=Date.now(),seq=cloudSeq()-1){if(state.rulesVersion>=51)return food276(state,code,cloudVerified()?cloud.stream:crypto.randomUUID(),seq,Hourly89.at(at).active?.kind==='rare');if(!expandedGrowth(state))return hash(code)%5;const h=hash('rare-food:'+code)>>>16,roll=h%400;let food=roll<3?6+roll:roll<7?5:state.rulesVersion>=48&&roll<9?roll+2:hash(code)%5;if(state.rulesVersion>=51){if(food===10&&Math.floor(h/400)%2===1)food=hash(code)%5;if(PocketPremium.has()&&(roll===9||roll===10))food=11;}if(state.rulesVersion>=32&&food<5&&(state.rulesVersion>=40?Hourly89.at(at).active?.kind==='rare':DailyHunt.weekday(at)==='Fri')){const h=hash('rare-food-day:'+DailyHunt.day(at)+':'+code)>>>16,extra=h%400;if(extra<3)food=6+(hash('rare-food-kind:'+DailyHunt.day(at)+':'+code)>>>16)%3;else if(state.rulesVersion>=48&&extra<5){if(state.rulesVersion<51||extra!==4||Math.floor(h/400)%2===0)food=extra+6;}else if(state.rulesVersion>=51&&PocketPremium.has()&&(extra===5||extra===6))food=11;}return food;}
 function foodBonusFull(f,p=state){return !!f.boost&&(p.foodBonuses?.[f.boost]||0)>=foodBonusLimits(p)[f.boost];}
 function applyFoodBonus(f){if(!f.boost)return;const k=f.boost,old=state.foodBonuses[k]||0,gain=Math.min(f.amount,foodBonusLimits()[k]-old);state.foodBonuses[k]=old+gain;state[k==='health'?'hp':k]+=gain;}
 function growthMilestoneHint(){if(!expandedGrowth(state))return 'Sync to unlock level-100 growth.';const level=petLevel(state),next=level<10?10:level<20?20:(Math.floor(level/10)+1)*10;if(level>=100)return 'LEVEL 100 · All growth limits unlocked. Keep training to fill them!';return 'Next stat limits at level '+next+' · '+Math.max(0,levelXP(next,state.rulesVersion)-effectiveXP(state))+' XP away.';}
